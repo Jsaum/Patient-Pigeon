@@ -837,3 +837,174 @@ button.choice-btn {
   opacity: 0.85;
 }
 .leaflet-size::before { content: '·'; margin-right: 10px; }
+
+/* ---------- Landing page extras ---------- */
+/* Logo fades in, then gently bobs */
+.logo-float {
+  animation: riseIn 0.8s ease both, bob 5s ease-in-out 0.8s infinite;
+}
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+.tagline {
+  margin-top: -8px;
+  font-size: 17px;
+  color: #6b69c9;
+  text-align: center;
+  animation: riseIn 0.8s ease 0.15s both;
+}
+
+/* Choice buttons: same look as before */
+.choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-family: inherit;
+  cursor: pointer;
+  animation: riseIn 0.7s ease both;
+}
+.choices .choice-card:nth-child(1) { animation-delay: 0.3s; }
+.choices .choice-card:nth-child(2) { animation-delay: 0.45s; }
+
+/* ---------- Page background: pale gradient with two soft glows drifting slowly ---------- */
+html, body { background: transparent; }
+body.bg-glow {
+  background: linear-gradient(180deg, #ffffff 0%, #faf9ff 100%) fixed;
+}
+body.bg-glow::before,
+body.bg-glow::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+body.bg-glow::before {
+  width: 560px; height: 560px;
+  top: -220px; left: -200px;
+  background: radial-gradient(circle, rgba(142, 140, 249, 0.2) 0%, rgba(142, 140, 249, 0) 70%);
+  animation: drift1 18s ease-in-out infinite alternate;
+}
+body.bg-glow::after {
+  width: 520px; height: 520px;
+  bottom: -220px; right: -180px;
+  background: radial-gradient(circle, rgba(227, 28, 187, 0.1) 0%, rgba(227, 28, 187, 0) 70%);
+  animation: drift2 22s ease-in-out infinite alternate;
+}
+@keyframes drift1 { to { transform: translate(120px, 90px) scale(1.15); } }
+@keyframes drift2 { to { transform: translate(-140px, -70px) scale(1.1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  body.bg-glow::before, body.bg-glow::after, .logo-float, .tagline, .choice-card { animation: none; }
+}
+
+/* ---------- Footer + About page ---------- */
+.site-footer {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 18px 28px;
+  font-size: 14px;
+  color: #7a78d6;
+  border-top: 2px solid #ecebff;
+  background: rgba(255, 255, 255, 0.7);
+}
+.site-footer a {
+  color: #5b59d6;
+  font-weight: 600;
+  text-decoration: none;
+}
+.site-footer a:hover { text-decoration: underline; }
+
+.about {
+  width: min(760px, 92%);
+  margin: 0 auto;
+  padding: 24px 0 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+body:has(.about) {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body:has(.about) .site-footer { margin-top: auto; }
+.about-back {
+  align-self: flex-start;
+  font-size: 15px;
+  font-weight: 600;
+  color: #5b59d6;
+  text-decoration: none;
+}
+.about-back:hover { text-decoration: underline; }
+.about .logo { margin-top: 10px; }
+.about-title {
+  margin: 14px 0 24px;
+  font-size: 32px;
+  color: #3d3b9e;
+}
+.about-section {
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 20px 24px;
+  background: #fff;
+  border: 2.5px solid #8E8CF9;
+  border-radius: 10px;
+}
+.about-section h2 {
+  margin-bottom: 8px;
+  font-size: 19px;
+  color: #3d3b9e;
+}
+.about-section p {
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: #333;
+}
+.about-section a { color: #5b59d6; font-weight: 600; }
+
+/* Email field with a fixed "@nhs.scot" ending */
+.email-wrap {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  background: #fff;
+  border: 2.5px solid #8E8CF9;
+  border-radius: 6px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.email-wrap:focus-within {
+  border-color: #E31CBB;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+.email-wrap input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 12px 0 12px 14px;
+  font: inherit;
+  font-size: 16px;
+  background: transparent;
+  border: none;
+  outline: none;
+}
+.email-suffix {
+  flex: 0 0 auto;
+  padding: 0 14px 0 2px;
+  font-size: 16px;
+  color: #8a88c9;
+  user-select: none;
+  cursor: text;
+}
+.email-suffix[hidden] { display: none; }

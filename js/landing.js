@@ -55,4 +55,20 @@
       window.location.href = HOME_URL;
     });
   });
+
+  // Email fields: "@nhs.scot" stays on the end so users only need to type the first part.
+  // If they type their own "@domain" the suffix hides and what they typed is used instead.
+  Array.prototype.forEach.call(document.querySelectorAll('.email-wrap'), function (wrap) {
+    var input = wrap.querySelector('input');
+    var suffix = wrap.querySelector('.email-suffix');
+
+    function sync() { suffix.hidden = input.value.indexOf('@') !== -1; }
+    input.addEventListener('input', sync);
+
+    // Clicking the suffix focuses the field
+    suffix.addEventListener('mousedown', function (e) { e.preventDefault(); input.focus(); });
+
+    // Typing "@" right after the name just means "I'm typing my own domain"; nothing else to do
+    sync();
+  });
 })();

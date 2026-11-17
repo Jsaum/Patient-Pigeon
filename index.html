@@ -6,16 +6,22 @@
   <title>Welcome</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="bg-glow">
 
   <main class="main">
     <div class="center landing">
-      <img class="logo" alt="Logo"
+      <img class="logo logo-float" alt="Logo"
            src="assets/PatientPigeonLogo.avif">
 
+      <p class="tagline">Trusted patient information, delivered.</p>
+
       <div class="choices">
-        <a href="pages/visitor/home.html" class="choice-btn">Continue as Visitor</a>
-        <button type="button" class="choice-btn" id="clinicianBtn">Clinician Portal</button>
+        <a href="pages/visitor/home.html" class="choice-btn choice-card">
+          Continue as Visitor
+        </a>
+        <button type="button" class="choice-btn choice-card" id="clinicianBtn">
+          Clinician Portal
+        </button>
       </div>
     </div>
   </main>
@@ -33,8 +39,11 @@
       <!-- Login tab -->
       <form class="panel active" id="panel-login" data-panel="login" novalidate>
         <div class="field">
-          <label for="login-username">Username</label>
-          <input type="text" id="login-username" name="username" autocomplete="off">
+          <label for="login-email">Email address</label>
+          <div class="email-wrap">
+            <input type="text" inputmode="email" id="login-email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="login-email-suffix">
+            <span class="email-suffix" id="login-email-suffix">@nhs.scot</span>
+          </div>
         </div>
 
         <div class="field">
@@ -54,8 +63,11 @@
         </div>
 
         <div class="field">
-          <label for="signup-username">Username</label>
-          <input type="text" id="signup-username" name="username" autocomplete="off">
+          <label for="signup-email">Email address</label>
+          <div class="email-wrap">
+            <input type="text" inputmode="email" id="signup-email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="signup-email-suffix">
+            <span class="email-suffix" id="signup-email-suffix">@nhs.scot</span>
+          </div>
         </div>
 
         <div class="field">
