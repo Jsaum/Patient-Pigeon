@@ -28,7 +28,8 @@
     if (activated) return;
     if (!(isFilled(hospital) && isFilled(department))) return;
     activated = true;
-    stage.classList.add('leaving');
+    var firstRun = !initialised;
+    if (!firstRun) stage.classList.add('leaving');
     setTimeout(function () {
       try {
         // Insert above the Apply button (or at the end if it's missing)
@@ -41,8 +42,9 @@
       // Always finish the slide, even if the move above failed
       stage.classList.remove('leaving');
       stage.classList.add('active');
-    }, 300);
+    }, firstRun ? 0 : 200);
   }
+  var initialised = false;
 
   // ----- Condition cards (placeholder data) -----
   var conditions = [
@@ -275,6 +277,7 @@
   hospital.addEventListener('change', update);
   department.addEventListener('change', update);
   update();
+  initialised = true;
 
   // ----- Filters dropdown -----
   function setOpen(open) {
