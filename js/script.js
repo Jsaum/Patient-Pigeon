@@ -49,6 +49,7 @@ document.querySelectorAll('.combo').forEach(function (combo) {
 
   function choose(li) {
     input.value = li.textContent;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
     items.forEach(function (x) { x.classList.toggle('selected', x === li); });
     close();
   }

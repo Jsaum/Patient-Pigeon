@@ -8,9 +8,9 @@
 </head>
 <body>
 
-  <a href="#" class="login-btn">Login</a>
+  <main class="main stage" id="stage">
+    <div class="spacer-top"></div>
 
-  <main class="main">
     <div class="center">
       <img class="logo" alt="Logo"
            src="../../assets/PatientPigeonLogo.avif">
@@ -18,10 +18,32 @@
       <div class="fields">
 
         <!-- Type to search, or click to pick from the list -->
-        <div class="field">
-          <label for="hospital">Hospital</label>
+        <!-- Search bar + Filters button (shown once the page has slid up) -->
+        <div class="search-row">
+          <input type="search" id="search" name="search" placeholder="Search..." autocomplete="off" aria-label="Search">
+          <button type="button" class="filters-btn" id="filtersBtn" aria-haspopup="true" aria-expanded="false">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 5h18l-7 8v6l-4 2v-8L3 5z"/>
+            </svg>
+            <span>Filters</span>
+          </button>
+
+          <!-- Dropdown panel: the hospital + department dropdowns move in here -->
+          <div class="filters-panel" id="filtersPanel">
+            <div class="filters-actions">
+              <button type="button" class="submit-btn filters-apply" id="filtersApply">Apply filters</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field field-hospital">
+          <div class="label-row">
+            <label for="hospital">Hospital</label>
+          </div>
           <div class="combo">
             <input type="text" id="hospital" name="field1" placeholder="Select or search..." autocomplete="off"
+                   value="Aberdeen Royal Infirmary (Aberdeen)"
                    role="combobox" aria-expanded="false" aria-autocomplete="list">
             <span class="chevron" aria-hidden="true"></span>
             <ul class="options" role="listbox">
@@ -32,8 +54,10 @@
           </div>
         </div>
 
-        <div class="field">
-          <label for="department">Department</label>
+        <div class="field field-dept">
+          <div class="label-row">
+            <label for="department">Department</label>
+          </div>
           <div class="combo">
             <input type="text" id="department" name="field2" placeholder="Select or search..." autocomplete="off"
                    role="combobox" aria-expanded="false" aria-autocomplete="list">
@@ -48,8 +72,29 @@
 
       </div>
     </div>
+
+    <!-- Empty grid: slides in once both fields are filled -->
+    <section class="results" aria-label="Results">
+      <div class="grid">
+        <div class="grid-box"></div>
+        <div class="grid-box"></div>
+        <div class="grid-box"></div>
+        <div class="grid-box"></div>
+        <div class="grid-box"></div>
+        <div class="grid-box"></div>
+        <div class="grid-box"></div>
+        <div class="grid-box"></div>
+        <div class="grid-box"></div>
+        <div class="grid-box"></div>
+        <div class="grid-box"></div>
+        <div class="grid-box"></div>
+      </div>
+    </section>
+
+    <div class="spacer-bottom"></div>
   </main>
 
   <script src="../../js/script.js"></script>
+  <script src="../../js/home.js"></script>
 </body>
 </html>
