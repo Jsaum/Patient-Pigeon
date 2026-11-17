@@ -591,10 +591,9 @@ button.choice-btn {
 }
 .filters-panel.open { display: flex; }
 .filters-panel .field {
-  flex: 1 1 200px;
+  flex: 1 1 100%; /* one per row so long hospital names fit */
   width: auto;
 }
-.filters-panel .field-hospital { flex-grow: 1.4; }
 .filters-actions {
   flex: 1 1 100%;
   display: flex;
