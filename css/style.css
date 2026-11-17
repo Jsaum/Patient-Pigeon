@@ -43,7 +43,7 @@ html, body {
 
 .logo {
   width: 100%;
-  max-width: 220px;
+  max-width: 260px; /* one size on every page */
   height: auto;
 }
 
@@ -382,8 +382,6 @@ button.choice-btn {
   min-height: 24px;
 }
 
-.logo { transition: max-width 0.7s ease; }
-.stage.active .logo { max-width: 180px; }
 
 .results {
   width: min(1200px, 94%);
@@ -795,3 +793,47 @@ button.choice-btn {
   font-size: 16px;
 }
 .grid-empty[hidden] { display: none; }
+
+/* ---------- Visitor leaflets ---------- */
+.filters-actions-split { justify-content: space-between; align-items: center; }
+.filters-clear {
+  background: none;
+  border: none;
+  padding: 8px 4px;
+  font: inherit;
+  font-size: 15px;
+  color: #5b59d6;
+  cursor: pointer;
+}
+.filters-clear:hover { text-decoration: underline; }
+
+.leaflet-modal {
+  max-width: 560px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+.leaflet-hero {
+  margin: -26px -28px 18px;
+  height: 160px;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+  background: #ecebff;
+}
+.leaflet-hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.leaflet-meta { margin: -10px 0 14px; font-size: 13px; color: #7a78d6; }
+.leaflet-content { font-size: 15px; line-height: 1.6; color: #333; }
+.leaflet-download {
+  width: 100%;
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.leaflet-download svg { flex: 0 0 auto; }
+.leaflet-size {
+  font-size: 14px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+.leaflet-size::before { content: '·'; margin-right: 10px; }
