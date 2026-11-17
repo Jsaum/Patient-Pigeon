@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main class="main">
+    <div class="center landing">
+      <img class="logo" alt="Logo"
+           src="assets/PatientPigeonLogo.avif">
+
+      <div class="choices">
+        <a href="#" class="choice-btn">Continue as Visitor</a>
+        <button type="button" class="choice-btn" id="clinicianBtn">Clinician Portal</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Clinician login / sign up popup -->
+  <div class="overlay" id="loginOverlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Clinician access">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" role="tab" data-tab="login" aria-selected="true">Login</button>
+        <button type="button" class="tab" role="tab" data-tab="signup" aria-selected="false">Sign up</button>
+      </div>
+
+      <!-- Login tab -->
+      <form class="panel active" id="panel-login" data-panel="login" novalidate>
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input type="text" id="login-username" name="username" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" name="password" autocomplete="off">
+        </div>
+
+        <button type="submit" class="submit-btn">Login</button>
+        <div class="modal-footer"><a href="#" class="admin-link">Admin Mode</a></div>
+      </form>
+
+      <!-- Sign up tab -->
+      <form class="panel" id="panel-signup" data-panel="signup" novalidate>
+        <div class="field">
+          <label for="signup-name">Full name</label>
+          <input type="text" id="signup-name" name="fullname" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="signup-username">Username</label>
+          <input type="text" id="signup-username" name="username" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="signup-password">Password</label>
+          <input type="password" id="signup-password" name="password" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="signup-hospital">Default hospital</label>
+          <div class="combo">
+            <input type="text" id="signup-hospital" name="hospital" placeholder="Select or search..." autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-autocomplete="list">
+            <span class="chevron" aria-hidden="true"></span>
+            <ul class="options" role="listbox">
+              <li role="option">Aberdeen Royal Infirmary (Aberdeen)</li>
+              <li role="option">Raigmore Hospital (Inverness)</li>
+              <li role="option">Ninewells Hospital (Dundee)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="signup-department">Default department</label>
+          <div class="combo">
+            <input type="text" id="signup-department" name="department" placeholder="Select or search..." autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-autocomplete="list">
+            <span class="chevron" aria-hidden="true"></span>
+            <ul class="options" role="listbox">
+              <li role="option">Emergency Department (ED)</li>
+              <li role="option">Rheumatology</li>
+              <li role="option">SAC</li>
+            </ul>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn">Sign up</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+  <script src="js/landing.js"></script>
+</body>
+</html>

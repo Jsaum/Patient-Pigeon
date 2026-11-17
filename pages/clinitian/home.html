@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home</title>
+  <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body>
+
+  <a href="#" class="login-btn">Login</a>
+
+  <main class="main">
+    <div class="center">
+      <img class="logo" alt="Logo"
+           src="../../assets/PatientPigeonLogo.avif">
+
+      <div class="fields">
+
+        <!-- Type to search, or click to pick from the list -->
+        <div class="field">
+          <label for="hospital">Hospital</label>
+          <div class="combo">
+            <input type="text" id="hospital" name="field1" placeholder="Select or search..." autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-autocomplete="list">
+            <span class="chevron" aria-hidden="true"></span>
+            <ul class="options" role="listbox">
+              <li role="option">Aberdeen Royal Infirmary (Aberdeen)</li>
+              <li role="option">Raigmore Hospital (Inverness)</li>
+              <li role="option">Ninewells Hospital (Dundee)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="department">Department</label>
+          <div class="combo">
+            <input type="text" id="department" name="field2" placeholder="Select or search..." autocomplete="off"
+                   role="combobox" aria-expanded="false" aria-autocomplete="list">
+            <span class="chevron" aria-hidden="true"></span>
+            <ul class="options" role="listbox">
+              <li role="option">Emergency Department (ED)</li>
+              <li role="option">Rheumatology</li>
+              <li role="option">SAC</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script src="../../js/script.js"></script>
+</body>
+</html>
