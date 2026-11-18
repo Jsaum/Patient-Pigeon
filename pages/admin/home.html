@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Admin demo | Patient Pigeon</title>
+        <link rel="stylesheet" href="../../css/style.css" />
+        <link rel="stylesheet" href="../../css/admin.css?v=20261118-placeholder-ui" />
+        <script src="../../js/demo-deliveries.js?v=20261118-placeholder-ui" defer></script>
+        <script src="../../js/admin-support.js?v=20261118-placeholder-ui" defer></script>
+        <script src="../../js/admin.js?v=20261118-placeholder-ui" defer></script>
+    </head>
+    <body class="bg-glow admin-page">
+        <a class="admin-skip" href="#admin-content">Skip to admin content</a>
+        <header class="admin-header">
+            <a href="../../index.html" aria-label="Patient Pigeon home"
+                ><img
+                    class="logo"
+                    src="../../assets/PatientPigeonLogo.avif"
+                    alt="Patient Pigeon"
+            /></a>
+            <div class="admin-identity">
+                <span id="admin-identity"></span
+                ><a class="admin-button" id="admin-signout" href="login.html"
+                    >Sign out</a
+                >
+            </div>
+        </header>
+        <main class="admin-shell" id="admin-content" tabindex="-1">
+            <div class="admin-heading">
+                <div>
+                    <p class="admin-eyebrow">Patient Pigeon / administration</p>
+                    <h1 id="workspace-title">Admin workspace</h1>
+                    <p id="workspace-description">
+                        Maintain leaflets and manage clinician access.
+                    </p>
+                </div>
+                <button class="admin-button" id="reset-demo" type="button">
+                    Reset demo
+                </button>
+            </div>
+            <!--<aside class="admin-notice"><strong>Prototype demonstration</strong><p>All people and records are sample data. Access, review and permissions are simulated; they do not enforce the existing clinician demo login or sending. Leaflet and account changes reset on reload. Simulated sends from the clinician demo appear in sent history for this browser tab; no messages are delivered or patient contact details stored.</p></aside>-->
+            <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+                <button
+                    type="button"
+                    role="tab"
+                    id="tab-overview"
+                    aria-controls="overview"
+                    aria-selected="true"
+                    tabindex="0"
+                    data-section="overview"
+                >
+                    Overview
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    id="tab-leaflets"
+                    aria-controls="leaflets"
+                    aria-selected="false"
+                    tabindex="-1"
+                    data-section="leaflets"
+                >
+                    Leaflets
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    id="tab-requests"
+                    aria-controls="requests"
+                    aria-selected="false"
+                    tabindex="-1"
+                    data-section="requests"
+                    data-site-only
+                    hidden
+                >
+                    Account requests
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    id="tab-clinicians"
+                    aria-controls="clinicians"
+                    aria-selected="false"
+                    tabindex="-1"
+                    data-section="clinicians"
+                    data-site-only
+                    hidden
+                >
+                    Approved clinicians
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    id="tab-department-admins"
+                    aria-controls="department-admins"
+                    aria-selected="false"
+                    tabindex="-1"
+                    data-section="department-admins"
+                    data-site-only
+                    hidden
+                >
+                    Department admins
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    id="tab-departments"
+                    aria-controls="departments"
+                    aria-selected="false"
+                    tabindex="-1"
+                    data-section="departments"
+                    data-site-only
+                    hidden
+                >
+                    Departments
+                </button>
+                <button
+                    type="button"
+                    role="tab"
+                    id="tab-sent"
+                    aria-controls="sent"
+                    aria-selected="false"
+                    tabindex="-1"
+                    data-section="sent"
+                >
+                    Sent leaflets
+                </button>
+<button type="button" role="tab" id="tab-reports" aria-controls="reports" aria-selected="false" tabindex="-1" data-section="reports">Reports</button>
+<button type="button" role="tab" id="tab-images" aria-controls="images" aria-selected="false" tabindex="-1" data-section="images">Images</button>
+<button type="button" role="tab" id="tab-settings" aria-controls="settings" aria-selected="false" tabindex="-1" data-section="settings" data-site-only hidden>Settings</button>
+            </div>
+            <p
+                id="admin-feedback"
+                class="admin-feedback"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+            ></p>
+            <section
+                id="overview"
+                role="tabpanel"
+                aria-labelledby="tab-overview"
+                tabindex="0"
+            >
+                <h2>At a glance</h2>
+                <div class="admin-stats" id="admin-stats"></div>
+                <div class="admin-panel">
+                    <h3>Keep information current</h3>
+                    <p>
+                        <span id="overview-guidance"
+                            >Check items needing review, maintain each document
+                            reference and approve clinician requests
+                            individually.</span
+                        >
+                    </p>
+                    <p>
+                        Demo distribution policy: only published, reviewed
+                        leaflets with a future review date are eligible. Draft,
+                        archived, pending-review and outdated items are
+                        unavailable.
+                    </p>
+                    <div class="admin-actions">
+                        <button
+                            type="button"
+                            class="submit-btn"
+                            data-jump="leaflets"
+                        >
+                            Manage leaflets</button
+                        ><button
+                            type="button"
+                            class="admin-button"
+                            data-jump="requests"
+                            data-site-only
+                            hidden
+                        >
+                            Review account requests
+                        </button>
+                    </div>
+                </div>
+            </section>
+            <section
+                id="leaflets"
+                role="tabpanel"
+                aria-labelledby="tab-leaflets"
+                tabindex="0"
+                hidden
+            >
+                <div class="admin-heading">
+                    <div>
+                        <h2>Leaflets</h2>
+                        <p id="leaflet-scope">
+                            Browse patient information PDFs.
+                        </p>
+                    </div>
+                    <button type="button" class="submit-btn" id="add-leaflet">
+                        Add PDF leaflet
+                    </button>
+                </div>
+                <div class="admin-filters">
+                    <div class="field">
+                        <label for="leaflet-search">Search by title</label
+                        ><input
+                            type="search"
+                            id="leaflet-search"
+                            placeholder="Find a leaflet…"
+                        />
+                    </div>
+                    <div class="field">
+                        <label for="department-filter">Department</label
+                        ><select id="department-filter">
+                            <option value="">All departments</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="status-filter">Publication status</label
+                        ><select id="status-filter">
+                            <option value="active">
+                                Active (draft + published)
+                            </option>
+                            <option value="all">All statuses</option>
+                            <option>Draft</option>
+                            <option>Published</option>
+                            <option>Archived</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="review-filter">Review status</label
+                        ><select id="review-filter">
+                            <option value="">All review states</option>
+                            <option>Pending review</option>
+                            <option>Reviewed</option>
+                            <option>Outdated</option>
+                        </select>
+                    </div>
+                    <button
+                        type="button"
+                        class="admin-button"
+                        id="clear-filters"
+                    >
+                        Clear filters
+                    </button>
+                </div>
+                <div class="admin-leaflet-toolbar">
+                    <p class="admin-muted" id="leaflet-count" role="status"></p>
+                    <div
+                        class="admin-view-switch"
+                        role="group"
+                        aria-label="Leaflet view"
+                    >
+                        <button
+                            type="button"
+                            class="admin-button"
+                            data-leaflet-view="grid"
+                            aria-pressed="true"
+                            aria-controls="leaflet-list"
+                        >
+                            Grid view
+                        </button>
+                        <button
+                            type="button"
+                            class="admin-button"
+                            data-leaflet-view="compressed"
+                            aria-pressed="false"
+                            aria-controls="leaflet-list"
+                        >
+                            Compressed view
+                        </button>
+                    </div>
+                </div>
+                <p class="admin-muted admin-view-help" id="leaflet-view-help">
+                    Select a card to open its PDF and management options.
+                </p>
+                <div
+                    class="grid admin-leaflets-grid"
+                    id="leaflet-list"
+                    aria-describedby="leaflet-view-help"
+                ></div>
+            </section>
+            <section
+                id="requests"
+                role="tabpanel"
+                aria-labelledby="tab-requests"
+                tabindex="0"
+                hidden
+            >
+                <h2>Account requests</h2>
+                <p class="admin-section-intro">
+                    Only site admins approve NHS email accounts. An NHS email
+                    alone does not approve access. Clinician approvals start
+                    with distribution disabled. Department admin requests
+                    explicitly grant management of the requested hospital and
+                    department.
+                </p>
+                <div class="admin-records" id="request-list"></div>
+            </section>
+            <section
+                id="clinicians"
+                role="tabpanel"
+                aria-labelledby="tab-clinicians"
+                tabindex="0"
+                hidden
+            >
+                <h2>Approved clinicians</h2>
+                <p class="admin-section-intro">
+                    Manage distribution permissions for approved clinician
+                    accounts, assign departments and grant department-admin
+                    responsibility. Distribution permission stays separate.
+                </p>
+                <div class="admin-records" id="clinician-list"></div>
+            </section>
+            <section
+                id="department-admins"
+                role="tabpanel"
+                aria-labelledby="tab-department-admins"
+                tabindex="0"
+                hidden
+            >
+                <h2>Department admins</h2>
+                <p class="admin-section-intro">
+                    Approved department admins manage leaflets and view sent
+                    history within their assigned hospital and department. They
+                    cannot approve NHS email accounts.
+                </p>
+                <div class="admin-records" id="department-admin-list"></div>
+            </section>
+            <section
+                id="departments"
+                role="tabpanel"
+                aria-labelledby="tab-departments"
+                tabindex="0"
+                hidden
+            >
+                <div class="admin-heading">
+                    <div>
+                        <h2>Departments</h2>
+                        <p class="admin-muted">Manage hospital departments and see their assigned people and leaflets.</p>
+                    </div>
+                    <button type="button" class="submit-btn" id="add-department">Add department</button>
+                </div>
+                <div class="admin-filters">
+                    <div class="field">
+                        <label for="department-search">Search departments</label>
+                        <input type="search" id="department-search" placeholder="Find a department…" />
+                    </div>
+                    <div class="field">
+                        <label for="hospital-filter">Hospital</label>
+                        <select id="hospital-filter"><option value="">All hospitals</option></select>
+                    </div>
+                </div>
+                <p class="admin-muted" id="department-count" role="status"></p>
+                <div class="admin-records" id="department-list"></div>
+            </section>
+            <section
+                id="sent"
+                role="tabpanel"
+                aria-labelledby="tab-sent"
+                tabindex="0"
+                hidden
+            >
+                <h2>Sent leaflets</h2>
+                <p class="admin-section-intro" id="sent-scope">
+                    Simulated distribution activity. These records show sends
+                    and QR generation, not patient receipt or reading.
+                </p>
+                <div class="admin-filters">
+                    <div class="field">
+                        <label for="sent-search"
+                            >Search leaflet or clinician</label
+                        ><input
+                            type="search"
+                            id="sent-search"
+                            placeholder="Find a sent leaflet…"
+                        />
+                    </div>
+                    <div class="field">
+                        <label for="sent-method">Delivery method</label
+                        ><select id="sent-method">
+                            <option value="">All methods</option>
+                            <option value="email">Email</option>
+                            <option value="sms">SMS</option>
+                            <option value="qr">QR code</option>
+                        </select>
+                    </div>
+                </div>
+                <p class="admin-muted" id="sent-count" role="status"></p>
+                <div class="admin-records" id="sent-list"></div>
+            </section>
+<section id="reports" role="tabpanel" aria-labelledby="tab-reports" tabindex="0" hidden>
+<h2>Reports</h2><p class="admin-section-intro">Sample activity and simulated distribution within your admin scope.</p>
+<div class="admin-view-switch" role="group" aria-label="Report view"><button class="admin-button" data-report-view="usage" aria-pressed="true" aria-controls="usage-report">Usage</button><button class="admin-button" data-report-view="activity" aria-pressed="false" aria-controls="activity-report">Activity history</button></div>
+<div id="usage-report"><h3 class="admin-subheading">Usage</h3><p>Each record counts one leaflet in a simulated send or QR-generation event. Sending several leaflets creates several records. Receipt, unique patients, reads and QR scans are not measured.</p>
+<div class="admin-filters">
+<div class="field"><label for="usage-from">From date</label><input type="date" id="usage-from"></div><div class="field"><label for="usage-to">To date</label><input type="date" id="usage-to"></div>
+<div class="field"><label for="usage-method">Method</label><select id="usage-method"><option value="">All methods</option><option value="email">Email</option><option value="sms">SMS</option><option value="qr">QR generated</option></select></div>
+<div class="field" data-site-only hidden><label for="usage-hospital">Hospital</label><select id="usage-hospital"></select></div><div class="field" data-site-only hidden><label for="usage-department">Department</label><select id="usage-department"></select></div>
+<button class="admin-button" id="usage-clear">Clear filters</button></div>
+<div class="admin-stats" id="usage-stats"></div><div class="admin-panel"><h3>Most shared leaflets</h3><div id="usage-popular"></div></div>
+<div class="admin-heading"><p id="usage-count" role="status"></p><button class="admin-button" id="export-usage">Export visible usage CSV</button></div><div class="admin-records" id="usage-list"></div></div>
+<div id="activity-report" hidden><h3 class="admin-subheading">Administrative activity history</h3><p>Illustrative history held in memory until reload. Entries labelled Sample are examples.</p>
+<div class="admin-filters"><div class="field"><label for="activity-search">Search activity</label><input type="search" id="activity-search"></div><div class="field"><label for="activity-type">Action type</label><select id="activity-type"><option value="">All actions</option><option value="leaflet">Leaflets</option><option value="account">Account decisions</option><option value="department">Departments</option><option value="permission">Roles and assignments</option><option value="image">Images</option><option value="settings">Settings</option></select></div></div>
+<div class="admin-heading"><p id="activity-count" role="status"></p><button class="admin-button" id="export-activity">Export visible activity CSV</button></div><div class="admin-records" id="activity-list"></div></div></section>
+<section id="images" role="tabpanel" aria-labelledby="tab-images" tabindex="0" hidden><div class="admin-heading"><div><h2>Shared image library</h2><p>Sample library records with no images uploaded yet. Source and rights metadata records a claim; it does not verify permission.</p></div><button class="submit-btn" id="add-image" data-site-only hidden>Add local image</button></div><p class="admin-section-intro">Site admins can edit a placeholder to add an image and its source and usage rights. Completed images become available when editing a leaflet.</p><div class="admin-image-grid" id="image-list"></div></section>
+<section id="settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" hidden><h2>System settings</h2><form id="settings-form" class="admin-panel admin-form"><p>These demo defaults stay in memory until reload or Reset demo.</p><div class="field"><label for="setting-view">Default admin leaflet view</label><select id="setting-view"><option value="grid">Grid</option><option value="compressed">Compressed</option></select></div><div class="field"><label for="setting-days">Default review interval for new leaflets (days)</label><input type="number" id="setting-days" min="1" max="3650" required></div><p>Saving applies the selected view and prefills new leaflet review dates. Existing dates remain editable.</p><div class="admin-actions"><button type="button" class="admin-button" id="settings-cancel">Cancel changes</button><button type="submit" class="submit-btn">Save settings</button></div></form></section>
+            <noscript
+                ><p class="admin-notice">
+                    Enable JavaScript to use this interactive admin
+                    demonstration.
+                </p></noscript
+            >
+        </main>
+        <footer class="site-footer">
+            <span>Patient Pigeon · Admin prototype</span
+            ><a href="../about.html">About</a>
+        </footer>
+        <dialog
+            class="modal admin-dialog"
+            id="admin-dialog"
+            aria-labelledby="dialog-title"
+        >
+            <button
+                type="button"
+                class="modal-close"
+                id="dialog-close"
+                aria-label="Close dialog"
+            >
+                &times;
+            </button>
+            <h2 id="dialog-title" tabindex="-1"></h2>
+            <div id="dialog-body"></div>
+        </dialog>
+    </body>
+</html>

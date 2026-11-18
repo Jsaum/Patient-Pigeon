@@ -132,6 +132,7 @@
     qrBox.innerHTML = '';
     if (window.QRCode) {
       new QRCode(qrBox, { text: QR_URL, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+      recordDelivery('qr');
     } else {
       qrBox.textContent = 'Could not load the QR generator.';
     }
@@ -163,7 +164,14 @@
 
   // ----- Confirmation view (after SMS / email) -----
   var confirmView = document.getElementById('confirmView');
+  function recordDelivery(method) {
+    if (!window.PatientPigeonDeliveries) return;
+    var titles = Array.prototype.map.call(document.querySelectorAll('.card.added .card-title'), function (title) { return title.textContent; });
+    var hospitalName = hospital.value.replace(/ \((Aberdeen|Inverness|Dundee)\)$/, '');
+    window.PatientPigeonDeliveries.record(titles, hospitalName, department.value, method);
+  }
   function showConfirm(method, target) {
+    recordDelivery(method);
     var isSms = method === 'sms';
     document.getElementById('confirmSub').textContent =
       'Your information was sent by ' + (isSms ? 'SMS.' : 'email.');

@@ -5,8 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Home</title>
   <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/profile.css">
 </head>
 <body class="bg-glow">
+  <header class="clinician-profile"><p class="profile-feedback" id="profile-feedback" role="status" aria-live="polite"></p><button type="button" class="profile-button" id="profile-open" aria-haspopup="dialog" aria-controls="profile-dialog">Profile</button></header>
+  <dialog class="modal profile-dialog" id="profile-dialog" aria-labelledby="profile-title">
+    <button type="button" class="modal-close" id="profile-close" aria-label="Close profile">&times;</button>
+    <h2 id="profile-title">Profile and preferences</h2>
+    <form id="profile-form">
+      <dl><dt>Name</dt><dd>Dr Rowan Stewart (sample)</dd><dt>Email</dt><dd>rowan.stewart@nhs.scot</dd><dt>Role</dt><dd>Clinician</dd></dl>
+      <p>Browsing defaults only; these preferences do not change your approved role or department assignment. Saving never sends a leaflet.</p>
+      <div class="field"><label for="profile-hospital">Preferred hospital</label><select id="profile-hospital" required></select></div>
+      <div class="field"><label for="profile-department">Preferred department</label><select id="profile-department" required></select></div>
+      <div class="field"><label for="profile-method">Preferred distribution method</label><select id="profile-method"><option value="qr">QR code (default)</option><option value="email">Email</option><option value="sms">SMS</option></select></div>
+      <p>QR and Email are the preferred lower-cost options. Non-sensitive preferences last for this browser tab.</p>
+      <div class="profile-actions"><button type="button" class="profile-button" id="profile-reset">Reset preferences</button><button type="submit" class="submit-btn">Save preferences</button></div>
+    </form>
+  </dialog>
 
   <main class="main stage" id="stage">
     <div class="spacer-top"></div>
@@ -162,6 +177,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="../../js/script.js"></script>
+  <script src="../../js/demo-deliveries.js"></script>
   <script src="../../js/home.js"></script>
+  <script src="../../js/profile.js"></script>
 </body>
 </html>

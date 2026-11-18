@@ -1,0 +1,13 @@
+.clinician-profile { width: min(1100px, 92%); margin: 18px auto 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; }
+.profile-button { padding: 10px 16px; border: 2px solid #8e8cf9; border-radius: 10px; color: #514fc4; background: #fff; cursor: pointer; font: inherit; }
+.profile-feedback { color: #286244; font-size: 14px; }
+.profile-dialog { margin: auto; width: min(540px, calc(100% - 24px)); max-width: 540px; max-height: calc(100dvh - 32px); overflow-y: auto; border: 0; color: #333; }
+.profile-dialog::backdrop { background: rgba(0,0,0,.55); }
+.profile-dialog h2 { padding-right: 28px; color: #3d3b9e; }
+.profile-dialog form { display: grid; gap: 16px; margin-top: 18px; }
+.profile-dialog select { width: 100%; padding: 12px; border: 2px solid #8e8cf9; border-radius: 6px; font: inherit; background: #fff; }
+.profile-dialog .profile-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.profile-dialog .submit-btn { margin: 0; }
+.profile-dialog dt { font-size: 12px; color: #555; }
+.profile-dialog dd { margin-bottom: 10px; overflow-wrap: anywhere; }
+.profile-dialog :focus-visible, .profile-button:focus-visible { outline: 3px solid #b71496; outline-offset: 3px; }

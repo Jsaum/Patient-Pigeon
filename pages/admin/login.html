@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin login | Patient Pigeon</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/admin.css">
+  <script src="../../js/admin-login.js" defer></script>
+</head>
+<body class="bg-glow admin-page">
+  <header class="admin-header"><a href="../../index.html"><img class="logo" src="../../assets/PatientPigeonLogo.avif" alt="Patient Pigeon home"></a><a class="admin-button" href="../../index.html">Back to home</a></header>
+  <main class="admin-shell">
+    <div class="admin-heading"><div><p class="admin-eyebrow">Patient Pigeon / administration</p><h1>Admin login</h1><p>Choose the workspace for your admin role.</p></div></div>
+    <aside class="admin-notice"><strong>Prototype logins</strong><p>These sample logins select a demo role. Credentials are prefilled and are not verified. Each workspace uses the named sample account and its assigned permissions.</p></aside>
+    <div class="admin-login-grid">
+      <section class="admin-panel" id="site-login">
+        <h2>Site admin</h2><p>Approve NHS clinician and department admin requests, manage approved accounts and edit leaflets across all departments.</p>
+        <form class="admin-form" data-admin-role="site">
+          <div class="field"><label for="site-email">Site admin email</label><input type="email" id="site-email" value="alex.morgan@nhs.scot" autocomplete="username" required></div>
+          <div class="field"><label for="site-password">Password</label><input type="password" id="site-password" value="demo-password" autocomplete="current-password" required></div>
+          <p class="admin-muted">Sample account: Alex Morgan · all departments</p>
+          <button type="submit" class="submit-btn">Sign in as site admin (demo)</button>
+        </form>
+      </section>
+      <section class="admin-panel" id="department-login">
+        <h2>Department admin</h2><p>Add, edit and remove your department’s leaflets and track what has been sent. NHS email approval belongs to site admins.</p>
+        <form class="admin-form" data-admin-role="department">
+          <div class="field"><label for="department-email">Department admin email</label><input type="email" id="department-email" value="jordan.reid@nhs.scot" autocomplete="username" required></div>
+          <div class="field"><label for="department-password">Password</label><input type="password" id="department-password" value="demo-password" autocomplete="current-password" required></div>
+          <p class="admin-muted">Sample account: Jordan Reid · Aberdeen Royal Infirmary / Emergency Department (ED)</p>
+          <button type="submit" class="submit-btn">Sign in as department admin (demo)</button>
+        </form>
+      </section>
+    </div>
+    <p id="login-error" class="admin-error" role="alert"></p>
+    <noscript><p class="admin-notice">Enable JavaScript to use the admin demo logins.</p></noscript>
+  </main>
+</body>
+</html>

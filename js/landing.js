@@ -1,6 +1,6 @@
 (function () {
   // Prototype: every login / sign up goes straight here, no validation
-  var HOME_URL = 'pages/clinitian/home.html';
+  var HOME_URL = 'pages/clinician/home.html';
 
   var overlay = document.getElementById('loginOverlay');
   var openBtn = document.getElementById('clinicianBtn');
