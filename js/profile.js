@@ -20,6 +20,7 @@
       $(id).closest('.combo').querySelectorAll('[role="option"]').forEach((option) => option.classList.toggle('selected', option.textContent === current[id]));
       $(id).dispatchEvent(new Event('change', { bubbles: true }));
     });
+    if (window.applyDepartmentFilter) window.applyDepartmentFilter(); // saving the profile applies immediately
   }
   function fill() {
     $('profile-hospital').value = current.hospital; $('profile-department').value = current.department;

@@ -62,11 +62,11 @@
   function seed() {
     if (leaflets) leaflets.forEach(releasePdf);
     expandedLeaflets.clear();
-    const departmentNames = ['Emergency Department (ED)', 'Rheumatology', 'SAC'];
+    const departmentNames = ['Emergency Department (ED)', 'Rheumatology', 'AMIA'];
     const departmentDetails = [
       { description: 'Patient advice for injuries, urgent treatment and recovery after an emergency visit.', contact: 'Emergency department team' },
       { description: 'Information about joint conditions, rheumatology medicines and ongoing care.', contact: 'Rheumatology team' },
-      { description: 'Appointment preparation, clinic information and follow-up advice.', contact: 'SAC team' }
+      { description: 'Appointment preparation, clinic information and follow-up advice.', contact: 'AMIA team' }
     ];
     departments = hospitalRecords.flatMap((hospital, hospitalIndex) => departmentNames.map((name, index) => ({
       id: 'department-' + (hospitalIndex * 3 + index + 1), hospitalId: hospital.id, name, active: true, history: [name],

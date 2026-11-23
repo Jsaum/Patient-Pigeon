@@ -6,7 +6,7 @@
   let fallback;
   function sampleRecords() {
     const hospitals = ['Aberdeen Royal Infirmary', 'Raigmore Hospital', 'Ninewells Hospital'];
-    const departments = ['Emergency Department (ED)', 'Rheumatology', 'SAC'];
+    const departments = ['Emergency Department (ED)', 'Rheumatology', 'AMIA'];
     const titles = [
       ['Head injury: advice for adults', 'Methotrexate: patient information', 'Preparing for your appointment'],
       ['Wrist injury: patient information', 'Joint care: patient information', 'Preparing for your appointment'],

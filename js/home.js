@@ -42,25 +42,51 @@
       // Always finish the slide, even if the move above failed
       stage.classList.remove('leaving');
       stage.classList.add('active');
+      if (window.applyDepartmentFilter) window.applyDepartmentFilter(); // first confirmation of the dropdowns
     }, firstRun ? 0 : 200);
   }
   var initialised = false;
 
-  // ----- Condition cards (placeholder data) -----
-  var conditions = [
-    { title: 'Rheumatoid Arthritis', image: '', text: 'A long-term autoimmune condition causing painful swelling in the joints, mostly the hands and feet.' },
-    { title: 'Asthma', image: '', text: 'A common lung condition that causes occasional breathlessness, wheezing and a tight chest.' },
-    { title: 'Type 2 Diabetes', image: '', text: 'A condition where the body does not use insulin properly, leading to high blood sugar levels.' },
-    { title: 'Hypertension', image: '', text: 'Persistently high blood pressure that increases the risk of heart disease and stroke.' },
-    { title: 'Migraine', image: '', text: 'Recurring headaches, often with nausea and sensitivity to light and sound.' },
-    { title: 'Fractured Wrist', image: '', text: 'A break in one or more of the bones in the wrist, often caused by a fall onto an outstretched hand.' },
-    { title: 'Psoriasis', image: '', text: 'A skin condition that causes red, flaky patches covered with silvery scales.' },
-    { title: 'Gout', image: '', text: 'A form of arthritis causing sudden, severe pain and swelling, commonly in the big toe.' },
-    { title: 'Chest Pain', image: '', text: 'Discomfort or tightness in the chest that can have many causes, from muscle strain to heart problems.' },
-    { title: 'Osteoarthritis', image: '', text: 'Wear and tear of the joints leading to pain, stiffness and reduced movement.' },
-    { title: 'Lupus', image: '', text: 'An autoimmune condition where the immune system attacks healthy tissue throughout the body.' },
-    { title: 'Minor Burns', image: '', text: 'Superficial burns affecting the top layer of skin, usually from hot liquids or surfaces.' }
-  ];
+  // ----- Leaflet cards: each department has its own set -----
+  var IMG = '../../assets/conditionImages/';
+  function L(title, image, text) { return { title: title, image: image ? encodeURI(IMG + image) : '', text: text }; }
+  var conditionsByDept = {
+    'Emergency Department (ED)': [
+      L('Shoulder dislocation', 'shoulderDislocation.png', 'Advice after the ball of the upper arm bone has come out of the shoulder socket.'),
+      L('First seizure clinic (adults)', 'seizure.png', 'What to expect and what to do after a first seizure, including follow-up clinic information.'),
+      L('Nose injury (paediatric)', 'noseInjury.png', 'Advice for parents and carers after a child has injured their nose.'),
+      L('Transient ischaemic attack (TIA)', 'thransientisheamic attack.png', 'Information about a "mini-stroke", its warning signs and the follow-up needed.'),
+      L('Penthrox (methoxyflurane) Paediatric', 'penthrox.png', 'Information on using inhaled Penthrox for pain relief in children.'),
+      L('Plastic surgery assessment (children)', 'pasticSurgeryAssesmentChild.png', 'What to expect when a child is referred for a plastic surgery assessment.'),
+      L('Afternoon fasting instructions (children)', 'Fasting.png', 'When a child should stop eating and drinking before an afternoon procedure.'),
+      L('Morning fasting instructions (children)', 'Fasting2.png', 'When a child should stop eating and drinking before a morning procedure.'),
+      L('Ankle sprain (children)', 'AnkleSprain.png', 'Home care and recovery advice for a child with a sprained ankle.'),
+      L('Croup', 'Thrope.png', 'A common childhood infection causing a barking cough and noisy breathing, and how to manage it.'),
+      L('Bronchiolitis', 'Brankiolitus.png', 'A chest infection in babies and young children, and when to seek further help.'),
+      L('Clavicle fracture (children)', 'clavical faturin.png', 'Care and recovery advice for a child with a broken collarbone.'),
+      L('Asthma and pre-school wheeze management plan', 'ahsthma.png', 'A plan for managing asthma and wheeze in young children, including when to get help.'),
+      L('Head injury (concussion in children)', 'head injury.png', 'What to watch for and how to look after a child after a bump to the head.'),
+      L('Metacarpal fracture (adults)', 'metecrapul fracture.png', 'Care and recovery advice for a broken bone in the hand.')
+    ],
+    'AMIA': [
+      L('Suspected DVT', 'SuspectedDVT.png', 'Information for people who may have a blood clot (deep vein thrombosis) in the leg.'),
+      L('DVT: Direct to scan', 'DVT Direct to scan.png', 'What to expect when you are sent straight for an ultrasound scan for a suspected DVT.'),
+      L('DVT: Negative ultrasound scan', 'DVT Negative Ultrasound.png', 'What a negative ultrasound result means and what to do next.'),
+      L('DVT: Negative D-dimer', 'DVT negative d-dimer.png', 'What a negative D-dimer blood test result means and what to do next.')
+    ],
+    'Rheumatology': [
+      L('Fatigue and arthritis', 'fatuigeorarthritis.png', 'Understanding and managing tiredness that comes with arthritis.'),
+      L('Methotrexate', 'methotrexate.png', 'Information about taking methotrexate safely, including monitoring and side effects.'),
+      L('Flare up of inflammatory arthritis', 'arthritisflareup.png', 'What to do when inflammatory arthritis flares up and when to contact the team.')
+    ]
+  };
+  function conditionsFor(dept) {
+    var key = (dept || '').trim().toLowerCase();
+    for (var name in conditionsByDept) {
+      if (name.toLowerCase() === key) return conditionsByDept[name];
+    }
+    return [];
+  }
 
   // Put an image URL in each condition's `image` field above.
   // Until then an empty placeholder block is shown.
@@ -234,7 +260,9 @@
   });
 
   var grid = document.getElementById('conditionGrid');
-  conditions.forEach(function (c) {
+  function renderCards() {
+  grid.innerHTML = '';
+  conditionsFor(department.value).forEach(function (c) {
     var cell = document.createElement('div');
     cell.className = 'grid-box';
     cell.innerHTML =
@@ -263,6 +291,8 @@
     });
     grid.appendChild(cell);
   });
+  }
+  renderCards();
 
 
   // ----- Search: filters the cards by title or description as you type -----
@@ -286,6 +316,18 @@
   searchInput.addEventListener('input', runSearch);
   searchInput.addEventListener('search', runSearch);
 
+  // The department's leaflets only change when the filters are applied (Apply button),
+  // not while the dropdown is being changed.
+  var lastDept = department.value.trim().toLowerCase();
+  function applyDepartment() {
+    var now = department.value.trim().toLowerCase();
+    if (now === lastDept) return;
+    lastDept = now;
+    renderCards();
+    updateSend();
+    runSearch();
+  }
+  window.applyDepartmentFilter = applyDepartment;
   hospital.addEventListener('change', update);
   department.addEventListener('change', update);
   update();
@@ -303,6 +345,7 @@
 
   // "Apply filters" confirms the choices and closes the dropdown
   applyBtn.addEventListener('click', function () {
+    applyDepartment();
     setOpen(false);
     filtersBtn.focus();
   });

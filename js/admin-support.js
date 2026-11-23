@@ -36,7 +36,7 @@ window.PatientPigeonAdminSupport = function (context) {
         ['Injury and recovery', 'Emergency care', 'Patient injury and recovery guidance'],
         ['Joint care', 'Rheumatology / joints', 'Joint care and rheumatology information'],
         ['Medication advice', 'Medicines', 'Patient medication information'],
-        ['Appointment preparation', 'SAC / appointments', 'Preparing for a hospital appointment']
+        ['Appointment preparation', 'AMIA / appointments', 'Preparing for a hospital appointment']
       ].map(([title, category, alt], index) => ({
         id: 'image-' + index, title, category, alt, source: '', rights: '', url: '', local: false
       }));
