@@ -20,26 +20,20 @@
       $(id).closest('.combo').querySelectorAll('[role="option"]').forEach((option) => option.classList.toggle('selected', option.textContent === current[id]));
       $(id).dispatchEvent(new Event('change', { bubbles: true }));
     });
-    const radio = document.querySelector('input[name="sendMethod"][value="' + current.method + '"]');
-    radio.checked = true; radio.dispatchEvent(new Event('change', { bubbles: true }));
   }
   function fill() {
-    $('profile-hospital').value = current.hospital; $('profile-department').value = current.department; $('profile-method').value = current.method;
+    $('profile-hospital').value = current.hospital; $('profile-department').value = current.department;
   }
   $('profile-open').addEventListener('click', () => { fill(); dialog.showModal(); $('profile-hospital').focus(); });
   $('profile-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => $('profile-open').focus());
   $('profile-form').addEventListener('submit', (event) => {
     event.preventDefault();
-    current = { hospital: $('profile-hospital').value, department: $('profile-department').value, method: $('profile-method').value };
+    current = { hospital: $('profile-hospital').value, department: $('profile-department').value, method: current.method };
     let saved = true;
     try { sessionStorage.setItem(key, JSON.stringify(current)); } catch (_) { saved = false; }
     apply(); dialog.close();
     $('profile-feedback').textContent = saved ? 'Preferences saved for this browser tab.' : 'Preferences applied. This browser could not save them for a revisit.';
-  });
-  $('profile-reset').addEventListener('click', () => {
-    current = defaults(); try { sessionStorage.removeItem(key); } catch (_) { /* Defaults still apply. */ }
-    fill(); apply(); dialog.close(); $('profile-feedback').textContent = 'Preferences reset. QR is the default distribution method.';
   });
   apply();
 })();

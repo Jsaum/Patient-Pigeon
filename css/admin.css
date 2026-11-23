@@ -180,3 +180,47 @@
 #usage-report > .admin-filters, #activity-report > .admin-filters { margin-top: 18px; }
 #usage-report > .admin-heading, #activity-report > .admin-heading { margin-top: 24px; }
 .admin-leaflets-compressed .admin-leaflet-image { display: none; }
+
+/* Admin login page header: centred logo (same size as other pages), back arrow on the left */
+.admin-login-header { position: relative; justify-content: center; border-bottom: 0; }
+.admin-login-header ~ .admin-shell .admin-heading { justify-content: center; text-align: center; }
+.admin-login-header > a.admin-logo-link { width: 100%; max-width: 260px; }
+.admin-back { position: absolute; left: 0; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border: 2.5px solid #8E8CF9; border-radius: 10px; color: #5b59d6; background: #faf9ff; text-decoration: none; transition: background .2s, border-color .2s; }
+.admin-login-header > a.admin-back { width: 46px; }
+.admin-back:hover { background: #ecebff; border-color: #5b59d6; }
+.admin-back:focus-visible { outline: none; border-color: #E31CBB; box-shadow: 0 0 0 3px rgba(0,0,0,.08); }
+
+/* Login emphasis: department admin is the main option, site admin is secondary */
+.admin-login-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+#department-login { order: 1; border-color: #5b59d6; box-shadow: 0 8px 24px rgba(91, 89, 214, 0.18); }
+#site-login { order: 2; border-color: #d9d8fb; background: #faf9ff; }
+#site-login h2 { color: #6b6a8f; }
+#site-login .submit-btn { background: #fff; color: #5b59d6; border: none; box-shadow: inset 0 0 0 2px #8E8CF9; font-weight: 500; }
+#site-login .submit-btn:hover { background: #ecebff; }
+@media (max-width: 700px) {
+  .admin-login-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* One login box at a time; a small button underneath switches mode */
+.admin-login-grid { grid-template-columns: minmax(0, 460px); justify-content: center; }
+.admin-login-grid [hidden] { display: none; }
+.admin-switch { display: flex; justify-content: center; margin-top: 18px; }
+.admin-switch button { padding: 4px 10px; border: 0; background: none; color: #999; font: inherit; font-size: 13px; cursor: pointer; transition: color .2s; }
+.admin-switch button:hover { color: #555; text-decoration: underline; }
+
+/* Same focus effect as the clinician pages (pink border + soft ring) */
+.admin-login-grid :focus-visible, .admin-switch button:focus-visible { outline: none; }
+.admin-login-grid .field > input:focus { border-color: #E31CBB; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08); }
+.admin-login-grid .submit-btn:focus-visible { box-shadow: 0 0 0 3px rgba(227, 28, 187, 0.35); }
+.admin-switch button:focus-visible { color: #E31CBB; text-decoration: underline; }
+
+/* All admin text fields and dropdowns: same focus effect as the clinician pages */
+.admin-page input:not([type="checkbox"]):not([type="radio"]),
+.admin-page select,
+.admin-page textarea { transition: border-color 0.2s, box-shadow 0.2s; }
+.admin-page input:not([type="checkbox"]):not([type="radio"]):focus,
+.admin-page input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+.admin-page select:focus,
+.admin-page select:focus-visible,
+.admin-page textarea:focus,
+.admin-page textarea:focus-visible { outline: none; border-color: #E31CBB; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08); }

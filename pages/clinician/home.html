@@ -8,18 +8,15 @@
   <link rel="stylesheet" href="../../css/profile.css">
 </head>
 <body class="bg-glow">
-  <header class="clinician-profile"><p class="profile-feedback" id="profile-feedback" role="status" aria-live="polite"></p><button type="button" class="profile-button" id="profile-open" aria-haspopup="dialog" aria-controls="profile-dialog">Profile</button></header>
+  <header class="clinician-profile"><p class="profile-feedback" id="profile-feedback" role="status" aria-live="polite"></p><button type="button" class="profile-icon-btn" id="profile-open" aria-haspopup="dialog" aria-controls="profile-dialog" aria-label="Profile" title="Profile"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5v-1a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v1"/></svg></button></header>
   <dialog class="modal profile-dialog" id="profile-dialog" aria-labelledby="profile-title">
     <button type="button" class="modal-close" id="profile-close" aria-label="Close profile">&times;</button>
     <h2 id="profile-title">Profile and preferences</h2>
     <form id="profile-form">
-      <dl><dt>Name</dt><dd>Dr Rowan Stewart (sample)</dd><dt>Email</dt><dd>rowan.stewart@nhs.scot</dd><dt>Role</dt><dd>Clinician</dd></dl>
-      <p>Browsing defaults only; these preferences do not change your approved role or department assignment. Saving never sends a leaflet.</p>
+      <dl><dt>Name</dt><dd>John Doe</dd><dt>Email</dt><dd>john.doe@nhs.scot</dd></dl>
       <div class="field"><label for="profile-hospital">Preferred hospital</label><select id="profile-hospital" required></select></div>
       <div class="field"><label for="profile-department">Preferred department</label><select id="profile-department" required></select></div>
-      <div class="field"><label for="profile-method">Preferred distribution method</label><select id="profile-method"><option value="qr">QR code (default)</option><option value="email">Email</option><option value="sms">SMS</option></select></div>
-      <p>QR and Email are the preferred lower-cost options. Non-sensitive preferences last for this browser tab.</p>
-      <div class="profile-actions"><button type="button" class="profile-button" id="profile-reset">Reset preferences</button><button type="submit" class="submit-btn">Save preferences</button></div>
+      <div class="profile-actions"><button type="submit" class="submit-btn">Save</button><a class="profile-logout" href="../../index.html">Log out</a></div>
     </form>
   </dialog>
 
@@ -102,6 +99,7 @@
   <button type="button" class="send-btn" id="sendBtn" aria-haspopup="dialog">Send</button>
   <!-- Gradient that rises from the bottom while the Send button is showing -->
   <div class="send-fade" aria-hidden="true"></div>
+  <button type="button" class="clear-btn" id="clearAll">Clear all</button>
 
   <!-- Empty send popup -->
   <div class="overlay" id="sendOverlay">
@@ -153,9 +151,7 @@
         <dl class="confirm-details">
           <dt id="confirmMethodLabel">Phone number</dt>
           <dd id="confirmTarget"></dd>
-          <dt>Sent at</dt>
-          <dd id="confirmTime"></dd>
-          <dt>Conditions sent</dt>
+          <dt>Leaflets sent</dt>
           <dd><ul id="confirmList"></ul></dd>
         </dl>
         <button type="button" class="submit-btn confirm-done" id="confirmDone">Done</button>

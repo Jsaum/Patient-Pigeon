@@ -8,31 +8,32 @@
   <link rel="stylesheet" href="../../css/admin.css">
   <script src="../../js/admin-login.js" defer></script>
 </head>
-<body class="bg-glow admin-page">
-  <header class="admin-header"><a href="../../index.html"><img class="logo" src="../../assets/PatientPigeonLogo.avif" alt="Patient Pigeon home"></a><a class="admin-button" href="../../index.html">Back to home</a></header>
+<body class="bg-glow admin-page page-enter">
+  <header class="admin-header admin-login-header">
+    <a class="admin-back" href="../../index.html#login" aria-label="Back to home" title="Back to home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <a class="admin-logo-link" href="../../index.html"><img class="logo" src="../../assets/PatientPigeonLogo.avif" alt="Patient Pigeon home"></a>
+  </header>
   <main class="admin-shell">
-    <div class="admin-heading"><div><p class="admin-eyebrow">Patient Pigeon / administration</p><h1>Admin login</h1><p>Choose the workspace for your admin role.</p></div></div>
-    <aside class="admin-notice"><strong>Prototype logins</strong><p>These sample logins select a demo role. Credentials are prefilled and are not verified. Each workspace uses the named sample account and its assigned permissions.</p></aside>
+    <div class="admin-heading"><div><h1>Admin login</h1></div></div>
     <div class="admin-login-grid">
-      <section class="admin-panel" id="site-login">
-        <h2>Site admin</h2><p>Approve NHS clinician and department admin requests, manage approved accounts and edit leaflets across all departments.</p>
-        <form class="admin-form" data-admin-role="site">
-          <div class="field"><label for="site-email">Site admin email</label><input type="email" id="site-email" value="alex.morgan@nhs.scot" autocomplete="username" required></div>
-          <div class="field"><label for="site-password">Password</label><input type="password" id="site-password" value="demo-password" autocomplete="current-password" required></div>
-          <p class="admin-muted">Sample account: Alex Morgan · all departments</p>
-          <button type="submit" class="submit-btn">Sign in as site admin (demo)</button>
+      <section class="admin-panel" id="department-login">
+        <h2>Department admin</h2>
+        <form class="admin-form" data-admin-role="department">
+          <div class="field"><label for="department-email">Email</label><input type="email" id="department-email" value="john.doe@nhs.scot" autocomplete="username" required></div>
+          <div class="field"><label for="department-password">Password</label><input type="password" id="department-password" value="password" autocomplete="current-password" required></div>
+          <button type="submit" class="submit-btn">Log in</button>
         </form>
       </section>
-      <section class="admin-panel" id="department-login">
-        <h2>Department admin</h2><p>Add, edit and remove your department’s leaflets and track what has been sent. NHS email approval belongs to site admins.</p>
-        <form class="admin-form" data-admin-role="department">
-          <div class="field"><label for="department-email">Department admin email</label><input type="email" id="department-email" value="jordan.reid@nhs.scot" autocomplete="username" required></div>
-          <div class="field"><label for="department-password">Password</label><input type="password" id="department-password" value="demo-password" autocomplete="current-password" required></div>
-          <p class="admin-muted">Sample account: Jordan Reid · Aberdeen Royal Infirmary / Emergency Department (ED)</p>
-          <button type="submit" class="submit-btn">Sign in as department admin (demo)</button>
+      <section class="admin-panel" id="site-login" hidden>
+        <h2>Site admin</h2>
+        <form class="admin-form" data-admin-role="site">
+          <div class="field"><label for="site-email">Email</label><input type="email" id="site-email" value="john.doe@nhs.scot" autocomplete="username" required></div>
+          <div class="field"><label for="site-password">Password</label><input type="password" id="site-password" value="password" autocomplete="current-password" required></div>
+          <button type="submit" class="submit-btn">Log in</button>
         </form>
       </section>
     </div>
+    <div class="admin-switch"><button type="button" id="login-switch">Site admin login</button></div>
     <p id="login-error" class="admin-error" role="alert"></p>
     <noscript><p class="admin-notice">Enable JavaScript to use the admin demo logins.</p></noscript>
   </main>

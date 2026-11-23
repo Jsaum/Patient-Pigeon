@@ -11,17 +11,17 @@ window.PatientPigeonAdminSupport = function (context) {
       const hospital = context.hospitals().find((hospital) => hospital.id === department.hospitalId).name;
       const leaflet = context.leaflets().find((item) => item.departmentId === department.id);
       return [
-        { actor: 'Alex Morgan (sample site admin)', action: 'department', detail: 'Updated department details', item: department.name, siteOnly: true },
-        { actor: 'Sample department administrator', action: 'leaflet', detail: leaflet ? 'Reviewed leaflet details' : 'Checked department leaflet library', item: leaflet?.title || department.name }
+        { actor: 'John Doe (site admin)', action: 'department', detail: 'Updated department details', item: department.name, siteOnly: true },
+        { actor: 'John Doe', action: 'leaflet', detail: leaflet ? 'Reviewed leaflet details' : 'Checked department leaflet library', item: leaflet?.title || department.name }
       ].map((event, eventIndex) => ({ ...event, departmentId: department.id, department: department.name, hospital,
         timestamp: new Date(Date.now() - (index * 2 + eventIndex + 1) * 21600000).toISOString(), sample: true }));
     });
     [
-      ['account', 'Approved clinician account', 'Dr Rowan Stewart'],
-      ['permission', 'Assigned department administrator', 'Jordan Reid · Aberdeen Royal Infirmary / Emergency Department (ED)'],
+      ['account', 'Approved clinician account', 'John Doe'],
+      ['permission', 'Assigned department administrator', 'John Doe · Aberdeen Royal Infirmary / Emergency Department (ED)'],
       ['image', 'Added image-library placeholder', 'Patient information cover — no image uploaded'],
       ['settings', 'Updated default review interval', '180 days']
-    ].forEach(([action, detail, item], index) => events.push({ actor: 'Alex Morgan (sample site admin)', action, detail, item,
+    ].forEach(([action, detail, item], index) => events.push({ actor: 'John Doe (site admin)', action, detail, item,
       siteOnly: true, timestamp: new Date(Date.now() - (index + 5) * 86400000).toISOString(), sample: true }));
     return events.sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
   };

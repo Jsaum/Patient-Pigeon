@@ -8,7 +8,7 @@
     return;
   }
   const isSiteAdmin = role === 'site';
-  const administrator = isSiteAdmin ? 'Alex Morgan (site admin)' : 'Jordan Reid (department admin)';
+  const administrator = isSiteAdmin ? 'John Doe (site admin)' : 'John Doe (department admin)';
   const restrictedSections = ['requests', 'clinicians', 'department-admins', 'departments', 'settings'];
   const jordan = () => users.find((item) => item.id === 'user-jordan');
   const inDepartment = (item) => Boolean(jordan()?.isDepartmentAdmin) && (item.departmentId
@@ -85,19 +85,19 @@
       publication: item[3], review: item[4], reviewDate: dateOffset(item[5]),
       reference: 'DEMO-PIL-' + String(index + 1).padStart(3, '0'),
       pdf: { name: 'demo-leaflet.pdf', url: '../../assets/demo-leaflet.pdf', local: false },
-      reviewer: item[4] === 'Pending review' ? '' : 'Dr Taylor Reid (sample reviewer)',
+      reviewer: item[4] === 'Pending review' ? '' : 'John Doe (reviewer)',
       approvalDate: item[4] === 'Pending review' ? '' : dateOffset(-60)
     })).map(migrateScope);
     originalLeaflets = leaflets.map((item) => ({ ...item }));
     requests = [
-      { id: 'request-1', name: 'Dr Jamie Campbell', email: 'jamie.campbell@nhs.scot', hospital: hospitals[0], department: departmentNames[0], role: 'Clinician', status: 'Pending' },
-      { id: 'request-2', name: 'Sam Fraser', email: 'sam.fraser@nhs.scot', hospital: hospitals[1], department: departmentNames[1], role: 'Clinician', status: 'Pending' },
-      { id: 'request-3', name: 'Dr Ailsa Grant', email: 'ailsa.grant@nhs.scot', hospital: hospitals[0], department: departmentNames[1], role: 'Department admin', status: 'Pending' }
+      { id: 'request-1', name: 'John Doe', email: 'john.doe@nhs.scot', hospital: hospitals[0], department: departmentNames[0], role: 'Clinician', status: 'Pending' },
+      { id: 'request-2', name: 'John Doe', email: 'john.doe@nhs.scot', hospital: hospitals[1], department: departmentNames[1], role: 'Clinician', status: 'Pending' },
+      { id: 'request-3', name: 'John Doe', email: 'john.doe@nhs.scot', hospital: hospitals[0], department: departmentNames[1], role: 'Department admin', status: 'Pending' }
     ].map(migrateScope);
     users = [
-      { id: 'clinician-1', name: 'Dr Rowan Stewart', email: 'rowan.stewart@nhs.scot', departmentId: 'department-1', isClinician: true, isDepartmentAdmin: false, canDistribute: true },
-      { id: 'clinician-2', name: 'Ellis Murray', email: 'ellis.murray@nhs.scot', departmentId: 'department-9', isClinician: true, isDepartmentAdmin: false, canDistribute: false },
-      { id: 'user-jordan', name: 'Jordan Reid', email: 'jordan.reid@nhs.scot', departmentId: 'department-1', isClinician: false, isDepartmentAdmin: true, canDistribute: false }
+      { id: 'clinician-1', name: 'John Doe', email: 'john.doe@nhs.scot', departmentId: 'department-1', isClinician: true, isDepartmentAdmin: false, canDistribute: true },
+      { id: 'clinician-2', name: 'John Doe', email: 'john.doe@nhs.scot', departmentId: 'department-9', isClinician: true, isDepartmentAdmin: false, canDistribute: false },
+      { id: 'user-jordan', name: 'John Doe', email: 'john.doe@nhs.scot', departmentId: 'department-1', isClinician: false, isDepartmentAdmin: true, canDistribute: false }
     ].map(withScope);
     nextId = 7;
   }
@@ -381,7 +381,7 @@
       .sort((a, b) => Date.parse(b.sentAt) - Date.parse(a.sentAt));
     $('sent-count').textContent = records.length + ' of ' + scoped.length + ' simulated distribution records';
     const methods = { email: 'Email', sms: 'SMS', qr: 'QR code' };
-    $('sent-list').innerHTML = records.length ? records.map((item) => '<article class="admin-record"><div class="admin-record-top"><div><h3>' + escape(item.title) + '</h3><p class="admin-muted">' + escape(item.hospital) + ' · ' + escape(item.department) + '</p></div>' + badge(item.method === 'qr' ? 'QR generated (demo)' : 'Sent (demo)') + '</div>'
+    $('sent-list').innerHTML = records.length ? records.map((item) => '<article class="admin-record"><div class="admin-record-top"><div><h3>' + escape(item.title) + '</h3><p class="admin-muted">' + escape(item.hospital) + ' · ' + escape(item.department) + '</p></div>' + badge(item.method === 'qr' ? 'QR generated' : 'Sent') + '</div>'
       + metadata([['Clinician', item.clinician], ['Method', methods[item.method]], ['Time', new Date(item.sentAt).toLocaleString('en-GB')]]) + '</article>').join('') : '<p class="admin-empty">No sent leaflets match these filters.</p>';
   }
 
@@ -611,7 +611,7 @@
   }
 
   function review(item) {
-    openDialog('Review and approve leaflet', '<form id="review-form" class="admin-form" novalidate><p>Simulate approval of “' + escape(item.title) + '” as ' + escape(administrator) + '. This will publish the leaflet and mark it reviewed; no clinical verification takes place.</p><div class="field"><label for="approval-review-date">Next review date</label><input type="date" id="approval-review-date" value="' + escape(item.reviewDate) + '" min="' + dateOffset(1) + '" required aria-describedby="review-error"></div><p class="admin-error" id="review-error" role="alert"></p><div class="admin-actions"><button type="button" class="admin-button" data-cancel>Cancel</button><button type="submit" class="submit-btn">Approve and publish (demo)</button></div></form>');
+    openDialog('Review and approve leaflet', '<form id="review-form" class="admin-form" novalidate><p>Simulate approval of “' + escape(item.title) + '” as ' + escape(administrator) + '. This will publish the leaflet and mark it reviewed; no clinical verification takes place.</p><div class="field"><label for="approval-review-date">Next review date</label><input type="date" id="approval-review-date" value="' + escape(item.reviewDate) + '" min="' + dateOffset(1) + '" required aria-describedby="review-error"></div><p class="admin-error" id="review-error" role="alert"></p><div class="admin-actions"><button type="button" class="admin-button" data-cancel>Cancel</button><button type="submit" class="submit-btn">Approve and publish</button></div></form>');
     $('review-form').addEventListener('submit', (event) => {
       event.preventDefault();
       if (!inScope(item)) { notify('Your department access has changed.'); dialog.close(); return; }
@@ -760,7 +760,7 @@
   $('add-department').addEventListener('click', () => departmentForm());
   $('department-search').addEventListener('input', renderDepartments);
   $('hospital-filter').addEventListener('change', renderDepartments);
-  $('reset-demo').addEventListener('click', () => confirm('Reset admin demo?', isSiteAdmin ? 'Restore all sample leaflets, accounts, permissions, images, settings, activity and sent history?' : 'Restore sample leaflets and sent history for your assigned department?', 'Reset demo', () => {
+  $('reset-demo').addEventListener('click', () => confirm('Reset admin demo?', isSiteAdmin ? 'Restore all sample leaflets, accounts, permissions, images, settings, activity and sent history?' : 'Restore sample leaflets and sent history for your assigned department?', 'Reset', () => {
     if (isSiteAdmin) {
       seed();
       support.reset(false);

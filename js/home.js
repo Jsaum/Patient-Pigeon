@@ -148,6 +148,10 @@
     qrView.hidden = false;
   }
   function showForm() {
+    // No default send method: start each time with nothing chosen
+    Array.prototype.forEach.call(radios, function (r) { r.checked = false; });
+    sendFinal.textContent = 'Send';
+    clearErrors();
     qrView.hidden = true;
     confirmView.hidden = true;
     sendForm.hidden = false;
@@ -174,10 +178,9 @@
     recordDelivery(method);
     var isSms = method === 'sms';
     document.getElementById('confirmSub').textContent =
-      'Your information was sent by ' + (isSms ? 'SMS.' : 'email.');
+      'Your leaflets were sent by ' + (isSms ? 'SMS.' : 'email.');
     document.getElementById('confirmMethodLabel').textContent = isSms ? 'Phone number' : 'Email address';
     document.getElementById('confirmTarget').textContent = target;
-    document.getElementById('confirmTime').textContent = new Date().toLocaleString();
     var list = document.getElementById('confirmList');
     list.innerHTML = '';
     Array.prototype.forEach.call(document.querySelectorAll('.card.added .card-title'), function (t) {
@@ -220,6 +223,7 @@
     showConfirm(method, fields[method].value.trim());
   });
 
+  document.getElementById('clearAll').addEventListener('click', clearBasket);
   sendBtn.addEventListener('click', function () { showForm(); setSendOpen(true); });
   sendClose.addEventListener('click', function () { setSendOpen(false); });
   sendOverlay.addEventListener('mousedown', function (e) {

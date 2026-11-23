@@ -19,7 +19,7 @@
           id: 'sample-delivery-' + index, sample: true, hospital, department,
           departmentId: 'department-' + (hospitalIndex * 3 + departmentIndex + 1),
           title: index === 1 ? 'Ankle injury: patient information' : titles[hospitalIndex][departmentIndex],
-          clinician: hospitalIndex === 0 && departmentIndex === 0 ? 'Dr Rowan Stewart' : 'Sample clinician',
+          clinician: 'John Doe',
           method, sentAt: new Date(Date.now() - (25 + index * 720) * 60000).toISOString()
         };
       })
@@ -59,7 +59,7 @@
   window.PatientPigeonDeliveries = {
     list,
     record(titles, hospital, department, method) {
-      const records = titles.map((title) => ({ title, hospital, department, method, clinician: 'Demo clinician', sentAt: new Date().toISOString() })).filter(valid);
+      const records = titles.map((title) => ({ title, hospital, department, method, clinician: 'John Doe', sentAt: new Date().toISOString() })).filter(valid);
       save(list().concat(records)); // Store document snapshots only, without recipient contact details.
     },
     reset(scope) {

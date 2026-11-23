@@ -33,6 +33,16 @@
   }
 
   openBtn.addEventListener('click', openModal);
+  // Coming back from the admin login page (index.html#login) reopens the popup
+  if (window.location.hash === '#login') { document.body.classList.add('page-enter'); openModal(); }
+  // Fade out before heading to the admin login page
+  var adminLink = document.querySelector('.admin-link');
+  if (adminLink) adminLink.addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    document.body.classList.add('page-leave');
+    setTimeout(function () { window.location.href = adminLink.href; }, 200);
+  });
   closeBtn.addEventListener('click', closeModal);
 
   // Click on the dark background closes the popup
