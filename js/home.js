@@ -47,46 +47,8 @@
   }
   var initialised = false;
 
-  // ----- Leaflet cards: each department has its own set -----
-  var IMG = '../../assets/conditionImages/';
-  function L(title, image, text) { return { title: title, image: image ? encodeURI(IMG + image) : '', text: text }; }
-  var conditionsByDept = {
-    'Emergency Department (ED)': [
-      L('Shoulder dislocation', 'shoulderDislocation.png', 'Advice after the ball of the upper arm bone has come out of the shoulder socket.'),
-      L('First seizure clinic (adults)', 'seizure.png', 'What to expect and what to do after a first seizure, including follow-up clinic information.'),
-      L('Nose injury (paediatric)', 'noseInjury.png', 'Advice for parents and carers after a child has injured their nose.'),
-      L('Transient ischaemic attack (TIA)', 'thransientisheamic attack.png', 'Information about a "mini-stroke", its warning signs and the follow-up needed.'),
-      L('Penthrox (methoxyflurane) Paediatric', 'penthrox.png', 'Information on using inhaled Penthrox for pain relief in children.'),
-      L('Plastic surgery assessment (children)', 'pasticSurgeryAssesmentChild.png', 'What to expect when a child is referred for a plastic surgery assessment.'),
-      L('Afternoon fasting instructions (children)', 'Fasting.png', 'When a child should stop eating and drinking before an afternoon procedure.'),
-      L('Morning fasting instructions (children)', 'Fasting2.png', 'When a child should stop eating and drinking before a morning procedure.'),
-      L('Ankle sprain (children)', 'AnkleSprain.png', 'Home care and recovery advice for a child with a sprained ankle.'),
-      L('Croup', 'Thrope.png', 'A common childhood infection causing a barking cough and noisy breathing, and how to manage it.'),
-      L('Bronchiolitis', 'Brankiolitus.png', 'A chest infection in babies and young children, and when to seek further help.'),
-      L('Clavicle fracture (children)', 'clavical faturin.png', 'Care and recovery advice for a child with a broken collarbone.'),
-      L('Asthma and pre-school wheeze management plan', 'ahsthma.png', 'A plan for managing asthma and wheeze in young children, including when to get help.'),
-      L('Head injury (concussion in children)', 'head injury.png', 'What to watch for and how to look after a child after a bump to the head.'),
-      L('Metacarpal fracture (adults)', 'metecrapul fracture.png', 'Care and recovery advice for a broken bone in the hand.')
-    ],
-    'AMIA': [
-      L('Suspected DVT', 'SuspectedDVT.png', 'Information for people who may have a blood clot (deep vein thrombosis) in the leg.'),
-      L('DVT: Direct to scan', 'DVT Direct to scan.png', 'What to expect when you are sent straight for an ultrasound scan for a suspected DVT.'),
-      L('DVT: Negative ultrasound scan', 'DVT Negative Ultrasound.png', 'What a negative ultrasound result means and what to do next.'),
-      L('DVT: Negative D-dimer', 'DVT negative d-dimer.png', 'What a negative D-dimer blood test result means and what to do next.')
-    ],
-    'Rheumatology': [
-      L('Fatigue and arthritis', 'fatuigeorarthritis.png', 'Understanding and managing tiredness that comes with arthritis.'),
-      L('Methotrexate', 'methotrexate.png', 'Information about taking methotrexate safely, including monitoring and side effects.'),
-      L('Flare up of inflammatory arthritis', 'arthritisflareup.png', 'What to do when inflammatory arthritis flares up and when to contact the team.')
-    ]
-  };
-  function conditionsFor(dept) {
-    var key = (dept || '').trim().toLowerCase();
-    for (var name in conditionsByDept) {
-      if (name.toLowerCase() === key) return conditionsByDept[name];
-    }
-    return [];
-  }
+  // Leaflets come from js/conditions.js (shared with the visitor page)
+  var conditionsFor = window.PPConditions.forDepartment;
 
   // Put an image URL in each condition's `image` field above.
   // Until then an empty placeholder block is shown.
@@ -272,10 +234,16 @@
         '<div class="card-body">' +
           '<h3 class="card-title">' + c.title + '</h3>' +
           '<p class="card-text">' + c.text + '</p>' +
+          '<button type="button" class="card-more">Read more</button>' +
         '</div>' +
       '</article>';
     var card = cell.firstChild;
     var add = card.querySelector('.card-add');
+
+    // "Read more" opens the leaflet reader without adding the card to the send list
+    var more = card.querySelector('.card-more');
+    more.addEventListener('click', function (e) { e.stopPropagation(); openLeaflet(c); });
+    more.addEventListener('keydown', function (e) { e.stopPropagation(); });
 
     // Clicking anywhere on the card (including the +) adds / removes it from the "send" list
     card.addEventListener('click', function () {
@@ -294,6 +262,51 @@
   }
   renderCards();
 
+
+
+  // ----- Leaflet reader popup (Read more): view, download or print -----
+  var readOverlay = document.getElementById('readOverlay');
+  var readCurrent = null;
+  function openLeaflet(c) {
+    readCurrent = c;
+    document.getElementById('readHero').innerHTML = c.image ? '<img alt="" src="' + c.image + '">' : '';
+    document.getElementById('readTitle').textContent = c.title;
+    document.getElementById('readMeta').textContent = department.value.trim();
+    document.getElementById('readContent').textContent = c.text;
+    document.getElementById('readSize').textContent = c.size || '';
+    readOverlay.classList.add('open');
+  }
+  function closeLeaflet() { readOverlay.classList.remove('open'); }
+  document.getElementById('readClose').addEventListener('click', closeLeaflet);
+  readOverlay.addEventListener('mousedown', function (e) { if (e.target === readOverlay) closeLeaflet(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && readOverlay.classList.contains('open')) closeLeaflet();
+  });
+  function leafletText(c) {
+    return [c.title, department.value.trim(), '', c.text, ''].join(String.fromCharCode(10));
+  }
+  document.getElementById('readDownload').addEventListener('click', function () {
+    if (!readCurrent) return;
+    var slug = readCurrent.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    var url = URL.createObjectURL(new Blob([leafletText(readCurrent)], { type: 'text/plain' }));
+    var a = document.createElement('a');
+    a.href = url; a.download = slug + '.txt';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  });
+  document.getElementById('readPrint').addEventListener('click', function () {
+    if (!readCurrent) return;
+    var w = window.open('', '_blank');
+    if (!w) return;
+    var esc = function (t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    w.document.write('<!DOCTYPE html><title>' + esc(readCurrent.title) + '</title>' +
+      '<body style="font-family:system-ui,sans-serif;max-width:700px;margin:40px auto;line-height:1.6">' +
+      (readCurrent.image ? '<img src="' + new URL(readCurrent.image, location.href).href + '" style="width:100%;max-height:260px;object-fit:cover;border-radius:10px">' : '') +
+      '<h1>' + esc(readCurrent.title) + '</h1><p style="color:#666">' + esc(department.value.trim()) + '</p><p>' + esc(readCurrent.text) + '</p>');
+    w.document.close();
+    w.focus();
+    setTimeout(function () { w.print(); }, 300);
+  });
 
   // ----- Search: filters the cards by title or description as you type -----
   var searchInput = document.getElementById('search');

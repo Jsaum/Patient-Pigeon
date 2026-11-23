@@ -34,7 +34,6 @@
     let saved = true;
     try { sessionStorage.setItem(key, JSON.stringify(current)); } catch (_) { saved = false; }
     apply(); dialog.close();
-    $('profile-feedback').textContent = saved ? 'Preferences saved for this browser tab.' : 'Preferences applied. This browser could not save them for a revisit.';
   });
   apply();
 })();

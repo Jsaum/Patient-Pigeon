@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="../../css/profile.css">
 </head>
 <body class="bg-glow">
-  <header class="clinician-profile"><p class="profile-feedback" id="profile-feedback" role="status" aria-live="polite"></p><button type="button" class="profile-icon-btn" id="profile-open" aria-haspopup="dialog" aria-controls="profile-dialog" aria-label="Profile" title="Profile"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5v-1a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v1"/></svg></button></header>
+  <header class="clinician-profile"><button type="button" class="profile-icon-btn" id="profile-open" aria-haspopup="dialog" aria-controls="profile-dialog" aria-label="Profile" title="Profile"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5v-1a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v1"/></svg></button></header>
   <dialog class="modal profile-dialog" id="profile-dialog" aria-labelledby="profile-title">
     <button type="button" class="modal-close" id="profile-close" aria-label="Close profile">&times;</button>
     <h2 id="profile-title">Profile and preferences</h2>
@@ -101,6 +101,28 @@
   <div class="send-fade" aria-hidden="true"></div>
   <button type="button" class="clear-btn" id="clearAll">Clear all</button>
 
+  <!-- Leaflet reader (Read more) -->
+  <div class="overlay" id="readOverlay">
+    <div class="modal leaflet-modal" role="dialog" aria-modal="true" aria-labelledby="readTitle">
+      <button type="button" class="modal-close" id="readClose" aria-label="Close">&times;</button>
+      <div class="leaflet-hero" id="readHero"></div>
+      <h2 class="send-title" id="readTitle"></h2>
+      <p class="leaflet-meta" id="readMeta"></p>
+      <div class="leaflet-content" id="readContent"></div>
+      <div class="leaflet-actions">
+        <button type="button" class="submit-btn leaflet-download" id="readDownload">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+          <span>Download</span>
+          <span class="leaflet-size" id="readSize"></span>
+        </button>
+        <button type="button" class="submit-btn leaflet-download" id="readPrint">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>
+          <span>Print</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Empty send popup -->
   <div class="overlay" id="sendOverlay">
     <div class="modal send-modal" role="dialog" aria-modal="true" aria-label="Send">
@@ -174,6 +196,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="../../js/script.js"></script>
   <script src="../../js/demo-deliveries.js"></script>
+  <script src="../../js/conditions.js"></script>
   <script src="../../js/home.js"></script>
   <script src="../../js/profile.js"></script>
 </body>

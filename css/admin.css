@@ -224,3 +224,10 @@
 .admin-page select:focus-visible,
 .admin-page textarea:focus,
 .admin-page textarea:focus-visible { outline: none; border-color: #E31CBB; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08); }
+
+/* Mobile: keep the login logo clear of the back button */
+@media (max-width: 600px) {
+  .admin-login-header > a.admin-logo-link { max-width: 200px; }
+  .admin-back { width: 40px; height: 40px; }
+  .admin-login-header > a.admin-back { width: 40px; }
+}
