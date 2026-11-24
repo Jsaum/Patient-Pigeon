@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Welcome</title>
-  <link rel="stylesheet" href="css/style.css?v=20261124-page-scroll">
+  <link rel="stylesheet" href="css/style.css?v=20261124-focus">
 </head>
 <body class="bg-glow">
 
@@ -39,44 +39,42 @@
 
         <!-- Login tab -->
         <form class="panel active" id="panel-login" data-panel="login" novalidate>
-          <p class="access-note">NHS email addresses get immediate clinician access.</p>
           <div class="field">
             <label for="login-email">Email address</label>
             <div class="email-wrap">
-              <input type="text" inputmode="email" id="login-email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="login-email-suffix login-error">
+              <input type="text" inputmode="email" id="login-email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="login-email-suffix login-error">
               <span class="email-suffix" id="login-email-suffix">@nhs.scot</span>
             </div>
           </div>
 
           <div class="field">
             <label for="login-password">Password</label>
-            <input type="password" id="login-password" name="password" autocomplete="off" required>
+            <input type="password" id="login-password" name="password" autocomplete="off">
           </div>
 
           <p id="login-error" class="access-error" role="alert"></p>
           <button type="submit" class="submit-btn">Login</button>
-          <div class="modal-footer"><button type="button" class="admin-link" data-access-mode="admin">Admin login</button></div>
+          <div class="modal-footer"><a href="pages/admin/login.html" class="admin-link">Admin login</a></div>
         </form>
 
         <!-- Sign up tab -->
         <form class="panel" id="panel-signup" data-panel="signup" novalidate>
-          <p class="access-note">Use your NHS email to get started. No approval needed.</p>
           <div class="field">
             <label for="signup-name">Full name</label>
-            <input type="text" id="signup-name" name="fullname" autocomplete="off" required maxlength="100">
+            <input type="text" id="signup-name" name="fullname" autocomplete="off" maxlength="100">
           </div>
 
           <div class="field">
             <label for="signup-email">Email address</label>
             <div class="email-wrap">
-              <input type="text" inputmode="email" id="signup-email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="signup-email-suffix signup-error">
+              <input type="text" inputmode="email" id="signup-email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="signup-email-suffix signup-error">
               <span class="email-suffix" id="signup-email-suffix">@nhs.scot</span>
             </div>
           </div>
 
           <div class="field">
             <label for="signup-password">Password</label>
-            <input type="password" id="signup-password" name="password" autocomplete="off" required>
+            <input type="password" id="signup-password" name="password" autocomplete="off">
           </div>
 
           <div class="field">
@@ -94,36 +92,11 @@
         </form>
       </div>
 
-      <div id="admin-access" hidden>
-        <h2 class="access-heading">Admin login</h2>
-        <form class="access-form" id="admin-login-form" action="pages/admin/home.html">
-          <fieldset class="access-role-picker">
-            <legend class="access-sr-only">Admin role</legend>
-            <div class="access-role-options">
-              <label class="access-role-option"><input type="radio" name="adminRole" value="department" checked required><span>Department admin</span></label>
-              <label class="access-role-option"><input type="radio" name="adminRole" value="site" required><span>Site admin</span></label>
-            </div>
-          </fieldset>
-          <p class="access-note" id="admin-login-scope">Manage leaflets, clinician access and sent history for your assigned department.</p>
-          <div class="field">
-            <label for="admin-email">NHS email</label>
-            <input type="email" id="admin-email" name="email" value="john.doe@nhs.scot" autocomplete="username" spellcheck="false" autocapitalize="none" required>
-          </div>
-          <div class="field">
-            <label for="admin-password">Password</label>
-            <input type="password" id="admin-password" name="password" value="password" autocomplete="current-password" required>
-          </div>
-          <p id="admin-login-error" class="access-error" role="alert"></p>
-          <button type="submit" class="submit-btn" id="admin-login-submit" disabled>Log in as department admin</button>
-          <div class="modal-footer"><button type="button" class="admin-link" data-access-mode="clinician">Back to clinician login</button></div>
-        </form>
-      </div>
     </div>
   </div>
 
   <script src="js/script.js"></script>
   <script src="js/demo-accounts.js?v=20261124-access"></script>
-  <script src="js/admin-login.js?v=20261124-modal-2"></script>
   <script src="js/landing.js?v=20261124-page-scroll"></script>
 </body>
 </html>

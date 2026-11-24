@@ -130,7 +130,7 @@
         + '<div class="field"><label for="lf-status">Status</label><select id="lf-status"><option value="active">Active leaflets</option><option value="all">All statuses</option><option>Draft</option><option>Published</option><option>Archived</option></select></div>'
         + '<div class="field"><label for="lf-review">Review</label><select id="lf-review"><option value="">All review states</option><option value="needs-review">Needs review</option><option>Pending review</option><option>Reviewed</option><option>Outdated</option></select></div>'
         + button('Clear', 'clear') + '</div><div class="lf-toolbar"><p class="admin-muted" data-lf-count role="status"></p>'
-        + '<div class="admin-view-switch" role="group" aria-label="Leaflet view">' + ['grid', 'compressed'].map((name) => '<button type="button" class="admin-button" data-lf-view="' + name + '" aria-pressed="' + (name === view) + '" aria-controls="lf-list">' + (name === 'grid' ? 'Grid' : 'Compressed') + '</button>').join('') + '</div></div>'
+        + '<div class="admin-view-switch" role="group" aria-label="Leaflet view">' + ['grid', 'compressed'].map((name) => '<button type="button" class="admin-button" data-lf-view="' + name + '" aria-pressed="' + (name === view) + '" aria-controls="lf-list" aria-label="' + (name === 'grid' ? 'Grid view' : 'Compressed view') + '" title="' + (name === 'grid' ? 'Grid view' : 'Compressed view') + '">' + (name === 'grid' ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>') + '</button>').join('') + '</div></div>'
         + '<div id="lf-list" class="lf-' + view + '"></div></div>';
     }
     function render() {
@@ -140,7 +140,7 @@
       q('#lf-department').innerHTML = (context.isSiteAdmin ? '<option value="">All departments</option>' : '') + choices.map((item) => '<option value="' + esc(item.id) + '">' + esc(item.name + (context.isSiteAdmin ? ' · ' + hospital(item.hospitalId)?.name : '')) + '</option>').join('');
       if (!context.isSiteAdmin) filters.department = choices[0]?.id || '';
       q('#lf-department').disabled = !context.isSiteAdmin;
-      q('[data-lf-scope]').textContent = context.isSiteAdmin ? 'Patient information PDFs across all departments.' : choices.length ? location({ departmentId: choices[0].id }) : 'No department access.';
+      q('[data-lf-scope]').textContent = context.isSiteAdmin ? '' : choices.length ? location({ departmentId: choices[0].id }) : 'No department access.';
       q('[data-lf-action="add"]').disabled = !choices.length;
       ['search', 'department', 'status', 'review'].forEach((key) => { q('#lf-' + key).value = filters[key]; });
       const scoped = records().filter(scope);
@@ -311,7 +311,7 @@
     function leafletForm(item) {
       if (!allowedDepartments().length || (item && (!scope(item) || item.publication === 'Archived'))) return;
       const values = item || { title: '', departmentId: context.defaultDepartmentId?.(), reviewDate: today(Number(context.reviewDays?.()) || 180), reference: '', publication: 'Draft' };
-      openStep(item ? 'Edit leaflet' : 'Add PDF leaflet', '<form class="lf-form" data-lf-form novalidate><p class="lf-note">' + (item ? 'Changes need review before this leaflet can be sent again.' : 'Add the official PDF and its details. Review it before sending.') + '</p>'
+      openStep(item ? 'Edit leaflet' : 'Add PDF leaflet', '<form class="lf-form" data-lf-form novalidate>' + (item ? '<p class="lf-note">Changes need review before this leaflet can be sent again.</p>' : '')
         + '<fieldset><legend>PDF & title</legend><div class="lf-file-box"><div class="field"><label for="lf-pdf">' + (item ? 'Replace PDF (optional)' : 'PDF file') + '</label><input id="lf-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="lf-pdf-help"' + (item ? '' : ' required') + '><small id="lf-pdf-help">PDF · up to 20 MB' + (item ? ' · leave empty to keep ' + esc(item.pdf.name) : '') + '</small></div><p class="lf-file-status" data-lf-pdf-status role="status"></p></div>'
         + field('title', 'Official leaflet title', 'text', values.title, 'maxlength="240" required autofocus') + '</fieldset>'
         + '<fieldset><legend>Department & review</legend>' + scopeFields(values.departmentId)
@@ -319,7 +319,7 @@
         + '<div class="lf-fields">' + field('reviewDate', 'Next review date', 'date', values.reviewDate, 'required')
         + '<div class="field"><label for="lf-publication">Publication</label><select id="lf-publication" name="publication"><option' + (values.publication === 'Draft' ? ' selected' : '') + '>Draft</option><option' + (values.publication === 'Published' ? ' selected' : '') + '>Published</option></select></div></div></fieldset>'
         + '<details class="lf-image-disclosure"' + (imageFor(item) ? ' open' : '') + '><summary>Leaflet image <span class="admin-muted">Optional</span></summary>' + imageEditor(imageFor(item)) + '</details>'
-        + '<p class="lf-note">Files stay in this demo until reload.</p><p class="admin-error" data-lf-error role="alert" id="lf-form-error"></p>'
+        + '<p class="admin-error" data-lf-error role="alert" id="lf-form-error"></p>'
         + '<div class="lf-dialog-footer">' + button('Cancel', 'back') + '<button class="submit-btn" type="submit">' + (item ? 'Save changes' : 'Add leaflet') + '</button></div></form>', 'edit');
       const form = dialog.querySelector('[data-lf-form]'), imageDraft = bindImageEditor(form, imageFor(item));
       form.querySelectorAll('input, select').forEach((control) => control.setAttribute('aria-describedby', [control.getAttribute('aria-describedby'), 'lf-form-error'].filter(Boolean).join(' ')));
@@ -466,7 +466,7 @@
       if (initialized) return;
       if (!root || !q('#lf-list')) throw new Error('Mount leafletUI.markup() in the leaflet section before init().');
       dialog = document.createElement('dialog'); dialog.id = 'lf-dialog'; dialog.className = 'lf-dialog modal-scroll-surface'; dialog.setAttribute('aria-labelledby', 'lf-dialog-title');
-      dialog.innerHTML = '<div class="lf-dialog-panel modal-scroll-panel"><div class="lf-dialog-header"><h2 id="lf-dialog-title" tabindex="-1"></h2>' + button('<span aria-hidden="true">×</span><span class="lf-sr-only">Close leaflet dialog</span>', 'close', '', 'lf-close') + '</div><div class="lf-dialog-body" data-lf-body></div></div>';
+      dialog.innerHTML = '<div class="lf-dialog-panel modal-scroll-panel"><div class="lf-dialog-header"><h2 id="lf-dialog-title" tabindex="-1"></h2>' + button('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="lf-sr-only">Close leaflet dialog</span>', 'close', '', 'lf-close') + '</div><div class="lf-dialog-body" data-lf-body></div></div>';
       document.body.append(dialog);
       root.addEventListener('click', handleClick); root.addEventListener('input', handleFilter); root.addEventListener('change', handleFilter); root.addEventListener('toggle', handleToggle, true);
       dialog.addEventListener('click', handleClick); dialog.addEventListener('toggle', handleToggle, true);

@@ -9,27 +9,18 @@
   var modal = overlay.querySelector('.modal');
   var main = document.querySelector('main');
   var clinicianAccess = document.getElementById('clinician-access');
-  var adminAccess = document.getElementById('admin-access');
-  var adminForm = document.getElementById('admin-login-form');
   var tabs = Array.prototype.slice.call(clinicianAccess.querySelectorAll('.tab'));
   var panels = Array.prototype.slice.call(clinicianAccess.querySelectorAll('.panel'));
 
   function focusFirstField() {
-    var first = adminAccess.hidden ? clinicianAccess.querySelector('.panel.active input') : document.getElementById('admin-email');
+    var first = clinicianAccess.querySelector('.panel.active input');
     if (first) first.focus();
   }
 
-  function showAccess(mode, role) {
-    var isAdmin = mode === 'admin';
-    clinicianAccess.hidden = isAdmin;
-    adminAccess.hidden = !isAdmin;
-    modal.setAttribute('aria-label', isAdmin ? 'Admin access' : 'Clinician access');
+  function showAccess() {
+    modal.setAttribute('aria-label', 'Clinician access');
     overlay.scrollTop = 0;
-    if (isAdmin) {
-      adminForm.dispatchEvent(new CustomEvent('admin-login-open', { detail: { role: role || 'department' } }));
-    } else {
-      showTab('login');
-    }
+    showTab('login');
     if (overlay.classList.contains('open')) focusFirstField();
   }
 
@@ -47,7 +38,7 @@
     overlay.setAttribute('aria-hidden', 'true');
     main.inert = false;
     document.body.classList.remove('access-open');
-    if (['#login', '#admin-login'].includes(window.location.hash)) {
+    if (window.location.hash === '#login') {
       history.replaceState(null, '', window.location.pathname + window.location.search);
     }
     openBtn.focus();
@@ -64,21 +55,23 @@
     });
   }
 
-  openBtn.addEventListener('click', function () { showAccess('clinician'); openModal(); });
-  overlay.querySelectorAll('[data-access-mode]').forEach(function (button) {
-    button.addEventListener('click', function () { showAccess(button.dataset.accessMode); });
-  });
+  openBtn.addEventListener('click', function () { showAccess(); openModal(); });
   function openLinkedAccess() {
-    if (window.location.hash === '#admin-login') {
-      showAccess('admin', new URLSearchParams(window.location.search).get('role'));
-      openModal();
-    } else if (window.location.hash === '#login') {
-      showAccess('clinician');
+    if (window.location.hash === '#login') {
+      document.body.classList.add('page-enter');
+      showAccess();
       openModal();
     }
   }
   openLinkedAccess();
   window.addEventListener('hashchange', openLinkedAccess);
+  var adminLink = overlay.querySelector('.admin-link');
+  if (adminLink) adminLink.addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    document.body.classList.add('page-leave');
+    setTimeout(function () { window.location.href = adminLink.href; }, 200);
+  });
   closeBtn.addEventListener('click', closeModal);
 
   // Click on the dark background closes the popup
@@ -126,12 +119,6 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var error = document.getElementById(form.dataset.panel + '-error');
-      if (!accounts.isNHSEmail(emailFor(form))) {
-        error.textContent = 'Use an NHS email ending in @nhs.scot, @nhs.net or nhs.uk.';
-        form.elements.email.setAttribute('aria-invalid', 'true'); form.elements.email.focus(); return;
-      }
-      if (!form.reportValidity()) return;
-      if (form.dataset.panel === 'signup' && !form.elements.fullname.value.trim()) { error.textContent = 'Enter your full name.'; form.elements.fullname.focus(); return; }
       var result = accounts.signIn({ email: emailFor(form), name: form.elements.fullname?.value, departmentId: form.elements.department?.value });
       if (result.error) { error.textContent = result.error; return; }
       window.location.href = HOME_URL;

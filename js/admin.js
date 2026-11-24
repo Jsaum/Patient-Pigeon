@@ -2,7 +2,7 @@
   'use strict';
   let role;
   try { role = sessionStorage.getItem('patient-pigeon-admin-role'); } catch (_) { /* Return to login. */ }
-  if (!['site', 'department'].includes(role)) { window.location.replace('../../index.html#admin-login'); return; }
+  if (!['site', 'department'].includes(role)) { window.location.replace('login.html'); return; }
   const isSiteAdmin = role === 'site';
   const defaultName = isSiteAdmin ? 'John Doe' : 'Jordan Taylor';
   let administrator = defaultName + (isSiteAdmin ? ' (site admin)' : ' (department admin)');
@@ -69,20 +69,30 @@
   function notify(message) { $('admin-feedback').textContent = message; }
   function updateIdentity(name = defaultName) {
     administrator = name + (isSiteAdmin ? ' (site admin)' : ' (department admin)');
-    $('admin-identity').innerHTML = '<strong>' + esc(name) + '</strong><small>' + (isSiteAdmin ? 'Site admin' : 'Department admin') + '</small>';
+    $('admin-profile-name').textContent = name;
+    $('admin-profile-email').textContent = isSiteAdmin ? 'john.doe@nhs.scot' : (jordan()?.email || '');
+    $('admin-profile-role').textContent = isSiteAdmin ? 'Site admin' : 'Department admin';
+    $('admin-profile-scope').textContent = isSiteAdmin ? 'All hospitals and departments' : jordan().hospital + ' · ' + jordan().department;
   }
+  function setMenu(open) {
+    const toggle = $('admin-menu-toggle');
+    toggle.setAttribute('aria-expanded', String(open));
+    document.querySelector('.admin-sidebar').classList.toggle('open', open);
+  }
+  const panelFor = (name) => $(name === 'department-admins' ? 'admin-people-panel' : name);
   function setSection(name, focus = false) {
+    if (name === 'requests') name = 'department-admins';
     const tab = [...document.querySelectorAll('[data-section]')].find((item) => item.dataset.section === name && !item.hidden);
     if (!tab || (!isSiteAdmin && restrictedSections.includes(name))) return;
     document.querySelectorAll('[data-section]').forEach((item) => {
       const selected = item === tab;
       item.setAttribute('aria-selected', String(selected)); item.tabIndex = selected ? 0 : -1;
-      $(item.dataset.section).hidden = !selected;
+      panelFor(item.dataset.section).hidden = !selected;
     });
-    $('admin-section-select').value = name;
-    if (window.location.hash !== '#' + name) window.history.replaceState(null, '', '#' + name);
+    $('admin-menu-label').textContent = tab.childNodes[0].textContent.trim();
+    setMenu(false);
     render();
-    if (focus) $(name).focus();
+    if (focus) panelFor(name).focus();
   }
   function openDialog(title, body) {
     if (!dialog.open) returnFocus = { element: document.activeElement, key: document.activeElement?.dataset.focus };
@@ -122,7 +132,7 @@
     if (target && target.getClientRects().length) target.focus();
     else {
       const selected = document.querySelector('[data-section][aria-selected="true"]');
-      (selected.getClientRects().length ? selected : $(selected.dataset.section)).focus();
+      (selected.getClientRects().length ? selected : panelFor(selected.dataset.section)).focus();
     }
     returnFocus = null;
   });
@@ -137,9 +147,12 @@
     setSection(tabs[next].dataset.section); tabs[next].focus();
   });
   document.querySelector('.admin-tabs').addEventListener('click', (event) => { const tab = event.target.closest('[data-section]'); if (tab) setSection(tab.dataset.section); });
-  $('admin-section-select').addEventListener('change', (event) => setSection(event.target.value, true));
+  $('admin-menu-toggle').addEventListener('click', () => setMenu($('admin-menu-toggle').getAttribute('aria-expanded') !== 'true'));
+  const profileDialog = $('admin-profile-dialog');
+  $('admin-profile-open').addEventListener('click', () => { profileDialog.showModal(); profileDialog.scrollTop = 0; });
+  $('admin-profile-close').addEventListener('click', () => profileDialog.close());
+  profileDialog.addEventListener('close', () => $('admin-profile-open').focus());
   $('admin-signout').addEventListener('click', () => { try { sessionStorage.removeItem('patient-pigeon-admin-role'); } catch (_) { /* No saved session. */ } });
-  window.addEventListener('hashchange', () => setSection(window.location.hash.slice(1)));
   seed();
   support = window.PatientPigeonAdminSupport({
     $, escape: esc, isSiteAdmin, inScope, notify, dateOffset, defaultName,
@@ -172,11 +185,9 @@
   accounts.init();
   document.querySelectorAll('[data-site-only]').forEach((element) => { element.hidden = !isSiteAdmin; });
   const tabs = [...document.querySelectorAll('[data-section]')].filter((tab) => !tab.hidden);
-  $('admin-section-select').innerHTML = tabs.map((tab) => '<option value="' + tab.dataset.section + '">' + esc(tab.childNodes[0].textContent.trim()) + '</option>').join('');
-  $('workspace-title').textContent = isSiteAdmin ? 'Site admin' : 'Department admin';
-  $('workspace-description').textContent = isSiteAdmin ? 'All hospitals and departments' : jordan().hospital + ' · ' + jordan().department;
   document.title = (isSiteAdmin ? 'Site admin' : 'Department admin') + ' | Patient Pigeon';
   updateIdentity();
   window.addEventListener('focus', () => { loadAccounts(); render(); });
-  setSection(tabs.some((tab) => tab.dataset.section === window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'overview');
+  if (window.location.hash) window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  setSection('overview');
 })();

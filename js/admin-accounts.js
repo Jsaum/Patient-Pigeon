@@ -58,10 +58,10 @@
 
     function sectionMarkup(config) {
       const prefix = 'account-' + config.key;
-      return '<h2>' + config.title + '</h2><p class="admin-section-intro">' + config.intro + '</p>'
+      return '<h2>' + config.title + '</h2>'
         + '<div class="aa-filters"><div class="field"><label for="' + prefix + '-search">Search name or email</label><input type="search" id="' + prefix + '-search" placeholder="Name or NHS email" data-account-filter="' + config.key + '"></div>'
         + (canManage() ? '<div class="field"><label for="' + prefix + '-department">Department</label><select id="' + prefix + '-department" data-account-filter="' + config.key + '"></select></div>' : '')
-        + (config.key === 'clinicians' ? '<div class="field"><label for="account-clinicians-status">Access</label><select id="account-clinicians-status" data-account-filter="clinicians"><option value="">All clinicians</option><option value="active">Active</option><option value="revoked">Revoked</option></select></div>' : '')
+        + (config.key === 'clinicians' ? '<div class="field"><label for="account-clinicians-status">Status</label><select id="account-clinicians-status" data-account-filter="clinicians"><option value="">All clinicians</option><option value="active">Active</option><option value="revoked">Revoked</option></select></div>' : '')
         + (config.key === 'requests' ? '<div class="field"><label for="account-requests-status">Status</label><select id="account-requests-status" data-account-filter="requests"><option value="Pending">Pending</option><option value="">All requests</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select></div>' : '')
         + '<button type="button" class="admin-button" data-account-clear="' + config.key + '">Clear filters</button></div>'
         + '<div class="aa-toolbar"><p class="admin-muted" id="' + prefix + '-count" role="status" aria-live="polite"></p>'
@@ -71,7 +71,7 @@
     }
 
     function departmentsMarkup() {
-      return '<div class="admin-heading"><div><h2>Departments</h2><p class="admin-muted">Create departments and manage their assigned people.</p></div>'
+      return '<div class="admin-heading"><div><h2>Departments</h2></div>'
         + '<button type="button" class="submit-btn" id="add-department" data-account-action="add-department" data-focus="account-add-department-">Add department</button></div>'
         + '<div class="aa-filters"><div class="field"><label for="department-search">Search departments</label><input type="search" id="department-search" placeholder="Department name" data-department-filter></div>'
         + '<div class="field"><label for="hospital-filter">Hospital</label><select id="hospital-filter" data-department-filter></select></div>'
@@ -126,18 +126,19 @@
 
     function standardRecord(item, key) {
       const location = scope(item);
-      return '<article class="aa-card"><div class="aa-card-heading"><div><h3>' + esc(item.name) + '</h3><p class="aa-email">' + esc(item.email) + '</p></div>'
-        + '<div class="aa-badges">' + statuses(item, key) + '</div></div><p class="aa-location">' + esc(location.department) + '<span>' + esc(location.hospital) + '</span></p>'
-        + (note(item, key) ? '<p class="admin-muted">' + esc(note(item, key)) + '</p>' : '') + '<div class="aa-actions">' + actions(item, key) + '</div></article>';
+      return '<article class="aa-card aa-card-split"><div class="aa-card-main"><h3>' + esc(item.name) + '</h3><p class="aa-email">' + esc(item.email) + '</p>'
+        + '<p class="aa-location">' + esc(location.department) + '<span>' + esc(location.hospital) + '</span></p>'
+        + (note(item, key) ? '<p class="admin-muted">' + esc(note(item, key)) + '</p>' : '') + '</div>'
+        + '<div class="aa-card-side"><div class="aa-badges">' + statuses(item, key) + '</div><div class="aa-actions">' + actions(item, key) + '</div></div></article>';
     }
 
     function compressedRecords(items, config) {
-      return '<table class="aa-table"><caption class="aa-sr-only">' + config.title + '</caption><thead><tr><th scope="col">Person</th><th scope="col">Department</th><th scope="col">Access / status</th><th scope="col">Actions</th></tr></thead><tbody>'
+      return '<table class="aa-table"><caption class="aa-sr-only">' + config.title + '</caption><thead><tr><th scope="col">Person</th><th scope="col">Department</th><th scope="col">Status</th><th scope="col"><span class="aa-sr-only">Actions</span></th></tr></thead><tbody>'
         + items.map((item) => {
           const location = scope(item);
           return '<tr><th scope="row"><strong>' + esc(item.name) + '</strong><span class="aa-email">' + esc(item.email) + '</span>'
             + (note(item, config.key) ? '<span class="aa-row-note">' + esc(note(item, config.key)) + '</span>' : '') + '</th><td data-label="Department">' + esc(location.department) + '<span class="aa-row-note">' + esc(location.hospital) + '</span></td>'
-            + '<td data-label="Access / status"><div class="aa-badges">' + statuses(item, config.key) + '</div></td><td data-label="Actions"><div class="aa-actions">' + (actions(item, config.key) || 'No actions') + '</div></td></tr>';
+            + '<td data-label="Status"><div class="aa-badges">' + statuses(item, config.key) + '</div></td><td><div class="aa-actions">' + (actions(item, config.key) || 'No actions') + '</div></td></tr>';
         }).join('') + '</tbody></table>';
     }
 

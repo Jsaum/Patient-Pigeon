@@ -4,11 +4,38 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin login | Patient Pigeon</title>
-  <script>
-    window.location.replace('../../index.html' + window.location.search + '#admin-login');
-  </script>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../../css/admin.css?v=20261124-boxes">
+  <script src="../../js/admin-login.js" defer></script>
 </head>
-<body>
-  <p><a href="../../index.html#admin-login">Continue to admin login</a></p>
+<body class="bg-glow admin-page page-enter">
+  <header class="admin-header admin-login-header">
+    <a class="admin-back" href="../../index.html#login" aria-label="Back to home" title="Back to home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <a class="admin-logo-link" href="../../index.html"><img class="logo" src="../../assets/PatientPigeonLogo.avif" alt="Patient Pigeon home"></a>
+  </header>
+  <main class="admin-shell">
+    <div class="admin-heading"><div><h1>Admin login</h1></div></div>
+    <div class="admin-login-grid">
+      <section class="admin-panel" id="department-login">
+        <h2>Department admin</h2>
+        <form class="admin-form" data-admin-role="department">
+          <div class="field"><label for="department-email">Email</label><input type="email" id="department-email" autocomplete="username"></div>
+          <div class="field"><label for="department-password">Password</label><input type="password" id="department-password" autocomplete="current-password"></div>
+          <button type="submit" class="submit-btn">Log in</button>
+        </form>
+      </section>
+      <section class="admin-panel" id="site-login" hidden>
+        <h2>Site admin</h2>
+        <form class="admin-form" data-admin-role="site">
+          <div class="field"><label for="site-email">Email</label><input type="email" id="site-email" autocomplete="username"></div>
+          <div class="field"><label for="site-password">Password</label><input type="password" id="site-password" autocomplete="current-password"></div>
+          <button type="submit" class="submit-btn">Log in</button>
+        </form>
+      </section>
+    </div>
+    <div class="admin-switch"><button type="button" id="login-switch">Site admin login</button></div>
+    <p id="login-error" class="admin-error" role="alert"></p>
+    <noscript><p class="admin-notice">Enable JavaScript to use the admin demo logins.</p></noscript>
+  </main>
 </body>
 </html>
