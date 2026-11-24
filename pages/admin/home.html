@@ -4,24 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin workspace | Patient Pigeon</title>
-  <link rel="stylesheet" href="../../css/style.css">
-  <link rel="stylesheet" href="../../css/admin.css?v=20261124">
-  <link rel="stylesheet" href="../../css/admin-accounts.css?v=20261124">
-  <link rel="stylesheet" href="../../css/admin-leaflets.css?v=20261124">
+  <link rel="stylesheet" href="../../css/style.css?v=20261124-page-scroll">
+  <link rel="stylesheet" href="../../css/admin.css?v=20261124-page-scroll">
+  <link rel="stylesheet" href="../../css/admin-accounts.css?v=20261124-lavender">
+  <link rel="stylesheet" href="../../css/admin-leaflets.css?v=20261124-page-scroll">
+  <script src="../../js/demo-accounts.js?v=20261124-access" defer></script>
   <script src="../../js/demo-deliveries.js?v=20261124" defer></script>
-  <script src="../../js/admin-support.js?v=20261124" defer></script>
-  <script src="../../js/admin-leaflets.js?v=20261124" defer></script>
-  <script src="../../js/admin-accounts.js?v=20261124" defer></script>
+  <script src="../../js/admin-support.js?v=20261124-compressed-leaflets" defer></script>
+  <script src="../../js/admin-leaflets.js?v=20261124-page-scroll" defer></script>
+  <script src="../../js/admin-accounts.js?v=20261124-compressed-accounts" defer></script>
   <script src="../../js/admin.js?v=20261124" defer></script>
 </head>
 <body class="admin-page admin-workspace-page">
   <a class="admin-skip" href="#admin-content">Skip to admin content</a>
   <header class="admin-header">
     <a href="../../index.html" aria-label="Patient Pigeon home"><img class="logo" src="../../assets/PatientPigeonLogo.avif" alt="Patient Pigeon"></a>
-    <div class="admin-identity"><span id="admin-identity"></span><a class="admin-button" id="admin-signout" href="login.html">Sign out</a></div>
+    <div class="admin-identity"><span id="admin-identity"></span><a class="admin-button" id="admin-signout" href="../../index.html#admin-login">Sign out</a></div>
   </header>
   <main class="admin-shell" id="admin-content" tabindex="-1">
-    <div class="admin-heading admin-workspace-heading"><div><p class="admin-eyebrow">Administration <span class="admin-demo-label">Prototype</span></p><h1 id="workspace-title">Admin workspace</h1><p class="admin-muted" id="workspace-description"></p></div></div>
+    <div class="admin-heading admin-workspace-heading"><div><p class="admin-eyebrow">Administration</p><h1 id="workspace-title">Admin workspace</h1><p class="admin-muted" id="workspace-description"></p></div></div>
     <div class="admin-mobile-navigation field"><label for="admin-section-select">Workspace section</label><select id="admin-section-select"></select></div>
     <div class="admin-workspace-layout">
       <div class="admin-sidebar">
@@ -29,8 +30,8 @@
           <button type="button" role="tab" id="tab-overview" aria-controls="overview" aria-selected="true" tabindex="0" data-section="overview">Overview</button>
           <button type="button" role="tab" id="tab-leaflets" aria-controls="leaflets" aria-selected="false" tabindex="-1" data-section="leaflets">Leaflets</button>
           <button type="button" role="tab" id="tab-sent" aria-controls="sent" aria-selected="false" tabindex="-1" data-section="sent">Sent leaflets</button>
-          <button type="button" role="tab" id="tab-requests" aria-controls="requests" aria-selected="false" tabindex="-1" data-section="requests" data-site-only hidden>Account requests <span id="request-nav-count" class="admin-nav-count"></span></button>
-          <button type="button" role="tab" id="tab-clinicians" aria-controls="clinicians" aria-selected="false" tabindex="-1" data-section="clinicians" data-site-only hidden>Approved clinicians</button>
+          <button type="button" role="tab" id="tab-requests" aria-controls="requests" aria-selected="false" tabindex="-1" data-section="requests" data-site-only hidden>Admin requests <span id="request-nav-count" class="admin-nav-count"></span></button>
+          <button type="button" role="tab" id="tab-clinicians" aria-controls="clinicians" aria-selected="false" tabindex="-1" data-section="clinicians">Clinicians</button>
           <button type="button" role="tab" id="tab-department-admins" aria-controls="department-admins" aria-selected="false" tabindex="-1" data-section="department-admins" data-site-only hidden>Department admins</button>
           <button type="button" role="tab" id="tab-departments" aria-controls="departments" aria-selected="false" tabindex="-1" data-section="departments" data-site-only hidden>Departments</button>
           <button type="button" role="tab" id="tab-settings" aria-controls="settings" aria-selected="false" tabindex="-1" data-section="settings">Settings</button>
@@ -46,11 +47,10 @@
         <section id="department-admins" role="tabpanel" aria-labelledby="tab-department-admins" tabindex="0" hidden></section>
         <section id="departments" role="tabpanel" aria-labelledby="tab-departments" tabindex="0" hidden></section>
         <section id="settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" hidden></section>
-        <p class="admin-prototype-note">Sample data. Admin changes last until reload; sending and access controls are simulated.</p>
       </div>
     </div>
     <noscript><p class="admin-notice">Enable JavaScript to use the admin workspace.</p></noscript>
   </main>
-  <dialog id="admin-dialog" class="modal admin-dialog" aria-labelledby="dialog-title"><button type="button" class="modal-close" id="dialog-close" aria-label="Close dialog">×</button><h2 id="dialog-title" tabindex="-1"></h2><div id="dialog-body"></div></dialog>
+  <dialog id="admin-dialog" class="modal-scroll-surface" aria-labelledby="dialog-title"><div class="modal admin-dialog modal-scroll-panel"><button type="button" class="modal-close" id="dialog-close" aria-label="Close dialog">×</button><h2 id="dialog-title" tabindex="-1"></h2><div id="dialog-body"></div></div></dialog>
 </body>
 </html>

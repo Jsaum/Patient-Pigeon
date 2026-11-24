@@ -2,16 +2,17 @@
   'use strict';
   let role;
   try { role = sessionStorage.getItem('patient-pigeon-admin-role'); } catch (_) { /* Return to login. */ }
-  if (!['site', 'department'].includes(role)) { window.location.replace('login.html'); return; }
+  if (!['site', 'department'].includes(role)) { window.location.replace('../../index.html#admin-login'); return; }
   const isSiteAdmin = role === 'site';
   const defaultName = isSiteAdmin ? 'John Doe' : 'Jordan Taylor';
   let administrator = defaultName + (isSiteAdmin ? ' (site admin)' : ' (department admin)');
-  const restrictedSections = ['requests', 'clinicians', 'department-admins', 'departments'];
+  const restrictedSections = ['requests', 'department-admins', 'departments'];
   const $ = (id) => document.getElementById(id);
   const dialog = $('admin-dialog');
-  const hospitals = ['Aberdeen Royal Infirmary', 'Raigmore Hospital', 'Ninewells Hospital'];
-  const hospitalRecords = hospitals.map((name, index) => ({ id: 'hospital-' + (index + 1), name }));
-  let departments, leaflets, requests, users, originalLeaflets, nextId, support, leafletUI, accounts, returnFocus;
+  const accountStore = window.PatientPigeonAccounts;
+  const hospitalRecords = accountStore.hospitals;
+  const hospitals = hospitalRecords.map((hospital) => hospital.name);
+  let departments, leaflets, requests, users, originalLeaflets, support, leafletUI, accounts, returnFocus;
   const jordan = () => users.find((item) => item.id === 'user-jordan');
   const inDepartment = (item) => Boolean(item && jordan()?.isDepartmentAdmin) && (item.departmentId
     ? item.departmentId === jordan().departmentId
@@ -31,21 +32,13 @@
   }
   function migrateScope(item) {
     const hospital = hospitalRecords.find((record) => record.name === item.hospital);
-    const department = departments.find((record) => record.hospitalId === hospital?.id && record.name === item.department);
+    const department = departments.find((record) => record.hospitalId === hospital?.id && (record.name === item.department || record.history?.includes(item.department)));
     return withScope({ ...item, departmentId: department.id });
   }
   function seed() {
     if (leaflets) leaflets.forEach((item) => leafletUI?.release(item));
     const departmentNames = ['Emergency Department (ED)', 'Rheumatology', 'AMIA'];
-    const departmentDetails = [
-      { description: 'Patient advice for injuries, urgent treatment and recovery after an emergency visit.', contact: 'Emergency department team' },
-      { description: 'Information about joint conditions, rheumatology medicines and ongoing care.', contact: 'Rheumatology team' },
-      { description: 'Appointment preparation, clinic information and follow-up advice.', contact: 'AMIA team' }
-    ];
-    departments = hospitalRecords.flatMap((hospital, hospitalIndex) => departmentNames.map((name, index) => ({
-      id: 'department-' + (hospitalIndex * 3 + index + 1), hospitalId: hospital.id, name, active: true, history: [name],
-      ...departmentDetails[index], sample: true
-    })));
+    loadAccounts();
     const records = [
       ['Head injury: advice for adults', hospitals[0], departmentNames[0], 'Published', 'Reviewed', 120],
       ['Ankle injury: patient information', hospitals[0], departmentNames[0], 'Published', 'Reviewed', 90],
@@ -63,18 +56,15 @@
       approvalDate: item[4] === 'Pending review' ? '' : dateOffset(-60)
     })).map(migrateScope);
     originalLeaflets = leaflets.map((item) => ({ ...item }));
-    requests = [
-      { id: 'request-1', name: 'Emma Wilson', email: 'emma.wilson@nhs.scot', hospital: hospitals[0], department: departmentNames[0], role: 'Clinician', status: 'Pending' },
-      { id: 'request-2', name: 'Amir Khan', email: 'amir.khan@nhs.scot', hospital: hospitals[1], department: departmentNames[1], role: 'Clinician', status: 'Pending' },
-      { id: 'request-3', name: 'Sophie Campbell', email: 'sophie.campbell@nhs.scot', hospital: hospitals[0], department: departmentNames[1], role: 'Department admin', status: 'Pending' }
-    ].map(migrateScope);
-    users = [
-      { id: 'clinician-1', name: 'John Doe', email: 'john.doe@nhs.scot', departmentId: 'department-1', isClinician: true, isDepartmentAdmin: false, canDistribute: true },
-      { id: 'clinician-2', name: 'Daniel Fraser', email: 'daniel.fraser@nhs.scot', departmentId: 'department-9', isClinician: true, isDepartmentAdmin: false, canDistribute: false },
-      { id: 'user-jordan', name: 'Jordan Taylor', email: 'jordan.taylor@nhs.scot', departmentId: 'department-1', isClinician: false, isDepartmentAdmin: true, canDistribute: false }
-    ].map(withScope);
-    nextId = 7;
   }
+
+  function loadAccounts() {
+    const state = accountStore.read();
+    departments = state.departments;
+    users = state.users.map(withScope);
+    requests = state.requests.filter((item) => item.role === 'Department admin').map(withScope);
+  }
+  function saveAccounts() { accountStore.save({ departments, users, requests }); }
 
   function notify(message) { $('admin-feedback').textContent = message; }
   function updateIdentity(name = defaultName) {
@@ -114,7 +104,7 @@
     confirm('Reset ' + (isSiteAdmin ? 'admin' : 'department') + ' demo?', isSiteAdmin
       ? 'Restore sample leaflets, accounts, departments, preferences, activity and sent history?'
       : 'Restore your department’s sample leaflets, activity and sent history, and your workspace preferences?', 'Reset demo', () => {
-      if (isSiteAdmin) { seed(); support.reset(false); accounts.reset(); }
+      if (isSiteAdmin) { accountStore.reset(); seed(); support.reset(false); accounts.reset(); }
       else if (jordan()?.isDepartmentAdmin) {
         leaflets.filter(inScope).forEach((item) => leafletUI.release(item));
         leaflets = leaflets.filter((item) => !inScope(item)).concat(originalLeaflets.filter(inScope).map((item) => withScope({ ...item })));
@@ -174,9 +164,10 @@
   });
   $('leaflets').innerHTML = leafletUI.markup(); leafletUI.init();
   accounts = window.PatientPigeonAdminAccounts({
-    isSiteAdmin, get administrator() { return administrator; }, dateOffset, openDialog, dialog, notify,
+    isSiteAdmin, inScope, get administrator() { return administrator; }, dateOffset, openDialog, dialog, notify,
     users: () => users, requests: () => requests, departments: () => departments, hospitals: () => hospitalRecords,
-    leaflets: () => leaflets, newId: (prefix) => prefix + nextId++, withScope, log: (...args) => support.log(...args), onChange: render
+    leaflets: () => leaflets, newId: (prefix) => prefix + crypto.randomUUID(), withScope, log: (...args) => support.log(...args),
+    onChange: () => { saveAccounts(); render(); }
   });
   accounts.init();
   document.querySelectorAll('[data-site-only]').forEach((element) => { element.hidden = !isSiteAdmin; });
@@ -186,6 +177,6 @@
   $('workspace-description').textContent = isSiteAdmin ? 'All hospitals and departments' : jordan().hospital + ' · ' + jordan().department;
   document.title = (isSiteAdmin ? 'Site admin' : 'Department admin') + ' | Patient Pigeon';
   updateIdentity();
-  window.addEventListener('focus', render);
+  window.addEventListener('focus', () => { loadAccounts(); render(); });
   setSection(tabs.some((tab) => tab.dataset.section === window.location.hash.slice(1)) ? window.location.hash.slice(1) : 'overview');
 })();

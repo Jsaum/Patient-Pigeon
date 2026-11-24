@@ -1,34 +1,30 @@
 (function () {
   'use strict';
   const form = document.getElementById('admin-login-form');
-  const error = document.getElementById('login-error');
+  if (!form) return;
+  const error = document.getElementById('admin-login-error');
   const submit = document.getElementById('admin-login-submit');
   const roleInputs = Array.from(form.querySelectorAll('input[name="adminRole"]'));
   const roles = {
-    department: { label: 'Department admin', scope: 'Manage leaflets and sent history for your assigned department.' },
-    site: { label: 'Site admin', scope: 'Approve accounts, manage departments and oversee leaflets across the site.' }
+    department: { label: 'Department admin', scope: 'Manage leaflets, clinician access and sent history for your assigned department.' },
+    site: { label: 'Site admin', scope: 'Manage admin roles, departments and leaflets across the site.' }
   };
-  const initialRole = new URLSearchParams(window.location.search).get('role');
-  let mode = Object.prototype.hasOwnProperty.call(roles, initialRole) ? initialRole : 'department';
+  let mode = 'department';
   function setMode(next) {
     if (!Object.prototype.hasOwnProperty.call(roles, next)) return;
     mode = next;
     roleInputs.forEach((input) => { input.checked = input.value === mode; });
-    document.getElementById('admin-login-title').textContent = roles[mode].label + ' login';
     document.getElementById('admin-login-scope').textContent = roles[mode].scope;
     submit.textContent = 'Log in as ' + roles[mode].label.toLowerCase();
     error.textContent = '';
   }
   roleInputs.forEach((input) => input.addEventListener('change', () => { if (input.checked) setMode(input.value); }));
   setMode(mode);
-  // Fade out before heading back to the landing page login popup
-  const backLink = document.querySelector('.admin-back');
-  if (backLink) backLink.addEventListener('click', (event) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
-    event.preventDefault();
-    document.body.classList.add('page-leave');
-    setTimeout(() => { window.location.href = backLink.href; }, 200);
+  form.addEventListener('admin-login-open', (event) => {
+    submit.disabled = false;
+    setMode(Object.prototype.hasOwnProperty.call(roles, event.detail?.role) ? event.detail.role : 'department');
   });
+  form.addEventListener('input', () => { error.textContent = ''; });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     if (!form.reportValidity()) return;
@@ -43,7 +39,7 @@
       sessionStorage.setItem('patient-pigeon-admin-role', selected);
       submit.disabled = true;
       submit.textContent = 'Opening ' + roles[selected].label.toLowerCase() + '…';
-      window.location.href = 'home.html';
+      window.location.href = form.action;
     } catch (_) {
       submit.disabled = false;
       setMode(selected);
@@ -52,4 +48,6 @@
   });
   // Restore the button when returning through the browser back/forward cache.
   window.addEventListener('pageshow', () => { submit.disabled = false; setMode(mode); });
+  // Enable native submission only after the role and submit handlers are ready.
+  submit.disabled = false;
 })();

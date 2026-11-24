@@ -1,36 +1,36 @@
 /* Leaflet module only. Load after style.css and admin.css. */
-.lf-workspace, .lf-dialog { --lf-ink: #33315d; --lf-accent: #5755ca; --lf-line: #e1e1f0; --lf-soft: #f7f7fc; color: var(--lf-ink); }
+.lf-workspace, .lf-dialog { --lf-ink: #33315d; --lf-accent: var(--admin-accent, #8E8CF9); --lf-accent-hover: var(--admin-accent-hover, #716ffb); --lf-accent-ink: var(--admin-accent-ink, #514fc4); --lf-line: var(--admin-line, #8E8CF9); --lf-soft: var(--admin-soft, #f7f7fc); color: var(--lf-ink); }
 .lf-workspace *, .lf-dialog * { box-sizing: border-box; }
 .lf-dialog [hidden], .lf-workspace [hidden] { display: none !important; }
 .lf-dialog button, .lf-dialog input, .lf-dialog select { font: inherit; }
 .lf-dialog button { cursor: pointer; }
 .lf-dialog button:disabled { cursor: wait; opacity: .6; }
-.lf-workspace .admin-button, .lf-dialog .admin-button { border-width: 1px; border-color: #c6c5e6; color: #4b49a4; background: #fff; }
-.lf-workspace .admin-button:hover, .lf-dialog .admin-button:hover { background: #f1f0fb; border-color: var(--lf-accent); }
+.lf-workspace .admin-button, .lf-dialog .admin-button { border-width: 1px; border-color: var(--lf-line); color: var(--lf-accent-ink); background: #fff; }
+.lf-workspace .admin-button:hover, .lf-dialog .admin-button:hover { background: var(--admin-accent-tint, #ecebff); border-color: var(--lf-accent); }
 .lf-dialog .admin-danger { color: #a02e28; border-color: #debcb9; }
 .lf-dialog .admin-danger:hover { background: #fff3f2; border-color: #b64b43; }
 .lf-workspace .submit-btn, .lf-dialog .submit-btn { margin: 0; padding: 11px 18px; font-size: 14px; border-radius: 9px; background: var(--lf-accent); color: white; border: 1px solid var(--lf-accent); font-weight: 600; }
-.lf-workspace .submit-btn:hover, .lf-dialog .submit-btn:hover { background: #4543af; }
-.lf-dialog :focus-visible, .lf-workspace :focus-visible { outline: 3px solid #b71496; outline-offset: 3px; }
+.lf-workspace .submit-btn:hover, .lf-dialog .submit-btn:hover { background: var(--lf-accent-hover); }
+.lf-dialog :focus-visible, .lf-workspace :focus-visible { outline: 3px solid var(--admin-focus, #E31CBB); outline-offset: 3px; }
 .lf-workspace .field, .lf-dialog .field { min-width: 0; }
 .lf-workspace .field label, .lf-dialog .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #494768; }
 .lf-workspace .field > input, .lf-workspace .field > select,
-.lf-dialog .field > input, .lf-dialog .field > select { width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid #c6c5df; border-radius: 7px; color: #333; background: white; font-size: 16px; }
+.lf-dialog .field > input, .lf-dialog .field > select { width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; border: 1px solid var(--lf-line); border-radius: 7px; color: #333; background: white; font-size: 16px; }
 .lf-dialog .field small { display: block; margin-top: 6px; font-size: 12px; color: #68667d; line-height: 1.5; }
 .lf-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; padding: 18px; border: 1px solid var(--lf-line); border-radius: 12px; background: var(--lf-soft); }
 .lf-filters .field { flex: 1 1 150px; }
 .lf-filters .lf-search { flex: 2 1 220px; }
 .lf-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 20px 0 16px; }
-.lf-workspace .admin-view-switch { gap: 0; padding: 3px; background: #f0f0f7; border: 1px solid var(--lf-line); border-radius: 9px; }
+.lf-workspace .admin-view-switch { gap: 0; padding: 3px; background: var(--admin-accent-tint, #ecebff); border: 1px solid var(--lf-line); border-radius: 9px; }
 .lf-workspace .admin-view-switch .admin-button { border: 1px solid transparent; background: transparent; padding: 7px 13px; border-radius: 6px; }
-.lf-workspace .admin-view-switch [aria-pressed="true"] { background: #fff; color: #403e9b; border-color: #dddcf0; box-shadow: 0 1px 3px #2523530c; }
+.lf-workspace .admin-view-switch [aria-pressed="true"] { background: #fff; color: var(--lf-accent-ink); border-color: var(--lf-line); box-shadow: 0 1px 3px #2523530c; }
 .lf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 225px), 1fr)); gap: 18px; }
 .lf-grid > .admin-empty { grid-column: 1 / -1; }
-.lf-card { overflow: hidden; border: 1px solid #d9d8eb; border-radius: 12px; background: #fff; transition: border-color .15s, box-shadow .15s; }
-.lf-card:hover { border-color: #aaa8dc; box-shadow: 0 4px 14px #3d3b9e0e; }
+.lf-card { overflow: hidden; border: 1px solid var(--lf-line); border-radius: 12px; background: #fff; transition: border-color .15s, box-shadow .15s; }
+.lf-card:hover { border-color: var(--lf-line); box-shadow: 0 4px 14px #3d3b9e0e; }
 .lf-card-button { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; }
 .lf-card-button:focus-visible { outline-offset: -4px; }
-.lf-cover { display: block; width: 100%; height: 130px; object-fit: cover; background: #f0f0fa; }
+.lf-cover { display: block; width: 100%; height: 130px; object-fit: cover; background: var(--admin-accent-tint, #ecebff); }
 .lf-cover-empty { display: flex; align-items: center; justify-content: center; gap: 12px; color: #8a88bf; font-size: 13px; }
 .lf-cover-empty svg { width: 30px; height: 38px; }
 .lf-card-body { display: flex; flex-direction: column; flex: 1; align-items: flex-start; gap: 12px; width: 100%; padding: 18px; }
@@ -46,15 +46,15 @@
 .lf-row-toggle { grid-column: 3; grid-row: 1 / 3; align-self: center; color: var(--lf-accent); }
 .lf-row-toggle::after { content: '+'; font-size: 22px; }
 .lf-row[open] .lf-row-toggle::after { content: '−'; }
-.lf-row[open] { border-color: #aaa8dc; }
+.lf-row[open] { border-color: var(--lf-line); }
 .lf-row-body { padding: 18px; border-top: 1px solid var(--lf-line); background: #fcfcff; }
 .lf-metadata { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 24px; margin: 18px 0 0; font-size: 14px; }
 .lf-metadata dt { color: #747187; font-size: 12px; margin-bottom: 4px; }
 .lf-metadata dd { margin: 0; color: #3b3958; overflow-wrap: anywhere; }
 .lf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 18px; }
-.lf-dialog { width: min(900px, calc(100% - 32px)); max-width: 900px; max-height: calc(100dvh - 40px); margin: auto; padding: 0; border: 1px solid #e3e1f0; border-radius: 16px; background: #fff; box-shadow: 0 24px 80px #15142d33; overflow-y: auto; overscroll-behavior: contain; line-height: 1.5; }
+.lf-dialog-panel { max-width: 900px; padding: 0; border: 1px solid var(--lf-line); border-radius: 16px; background: #fff; box-shadow: 0 24px 80px #15142d33; line-height: 1.5; }
 .lf-dialog::backdrop { background: #1d1a3994; }
-.lf-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; position: sticky; top: 0; z-index: 2; padding: 19px 28px; border-bottom: 1px solid var(--lf-line); background: #fff; }
+.lf-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 20px; position: relative; z-index: 2; padding: 19px 28px; border-bottom: 1px solid var(--lf-line); border-radius: inherit; background: #fff; }
 .lf-dialog .lf-dialog-header h2 { margin: 0; color: #46438b; font-size: 18px; font-weight: 600; }
 .lf-close { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex-shrink: 0; background: #f5f5fa; border: 0; border-radius: 8px; font-size: 27px !important; line-height: 1; color: #68667d; }
 .lf-close:hover { background: #ecebf7; }
@@ -93,9 +93,9 @@
 .lf-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .lf-scope-label { grid-column: 1 / -1; padding: 12px 14px; background: var(--lf-soft); border-radius: 7px; font-size: 14px; }
 .lf-note { color: #6c687e; font-size: 13px; line-height: 1.6; }
-.lf-file-box { background: var(--lf-soft); border: 1px dashed #c9c7e4; border-radius: 9px; padding: 16px; }
+.lf-file-box { background: var(--lf-soft); border: 1px dashed var(--lf-line); border-radius: 9px; padding: 16px; }
 .lf-dialog .field > input[type="file"] { padding: 8px; font-size: 13px; background: #fff; }
-.lf-dialog input[type="file"]::file-selector-button { border: 0; border-radius: 4px; background: #ecebf9; color: #4e4aa2; padding: 8px 10px; margin-right: 10px; cursor: pointer; }
+.lf-dialog input[type="file"]::file-selector-button { border: 0; border-radius: 4px; background: var(--admin-accent-tint, #ecebff); color: var(--lf-accent-ink); padding: 8px 10px; margin-right: 10px; cursor: pointer; }
 .lf-file-status { margin-top: 8px; color: #646079; font-size: 12px; overflow-wrap: anywhere; }
 .lf-file-status:empty { display: none; }
 .lf-image-disclosure { border-top: 1px solid var(--lf-line); border-bottom: 1px solid var(--lf-line); }
@@ -110,7 +110,7 @@
 .lf-dialog [aria-invalid="true"] { border-color: #b84237 !important; }
 .lf-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 @media (max-width: 650px) {
-  .lf-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px); border-radius: 12px; }
+  .lf-dialog-panel { border-radius: 12px; }
   .lf-dialog-header { padding: 12px 16px; }
   .lf-dialog-body { padding: 18px 16px 0; }
   .lf-manage-grid, .lf-fields { grid-template-columns: minmax(0, 1fr); }

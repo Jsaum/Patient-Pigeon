@@ -3,9 +3,9 @@ window.PatientPigeonAdminSupport = function (context) {
   'use strict';
   const { $, escape: esc, isSiteAdmin, inScope, dateOffset, notify } = context;
   const methods = { email: 'Email', sms: 'SMS', qr: 'QR generated' };
+  const sentViews = ['compressed', 'statistics'];
   const empty = (message) => '<p class="admin-empty">' + esc(message) + '</p>';
   const button = (label, action, extra = '') => '<button type="button" class="admin-button" data-dashboard-action="' + action + '" ' + extra + '>' + label + '</button>';
-  const badge = (label, tone = '') => '<span class="admin-badge' + (tone ? ' admin-badge-' + tone : '') + '">' + esc(label) + '</span>';
   const timestamp = (value) => new Date(value).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
   const fullDay = (value) => new Date(value + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   const shortDay = (value) => new Date(value + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
@@ -18,8 +18,8 @@ window.PatientPigeonAdminSupport = function (context) {
   const reviewState = (item) => !item.reviewDate || item.reviewDate <= dateOffset(0) ? 'Outdated' : item.review;
   const scopedLeaflets = () => context.leaflets().filter(inScope);
   const scopedDeliveries = () => window.PatientPigeonDeliveries.list().filter(inScope);
-  const defaults = () => ({ name: context.defaultName, view: 'grid', sentView: 'standard', reviewDays: 180, reviewReminders: true, requestReminders: true });
-  let history = [], settings = defaults(), sentView = 'standard';
+  const defaults = () => ({ name: context.defaultName, view: 'compressed', sentView: 'compressed', reviewDays: 180, reviewReminders: true, requestReminders: true });
+  let history = [], settings = defaults(), sentView = settings.sentView;
 
   function sampleHistory() {
     return context.departments().flatMap((department, index) => {
@@ -39,7 +39,7 @@ window.PatientPigeonAdminSupport = function (context) {
     settings = defaults(); sentView = settings.sentView; context.onProfileChange(settings.name);
   }
   function log(action, detail, item, siteOnly = false) {
-    // Leaflet modules log after saving; the same timestamps feed Recently updated.
+    // Keep leaflet timestamps alongside the administrative activity log.
     if (action === 'leaflet' && context.leaflets().includes(item)) {
       item.updatedAt = new Date().toISOString();
       if (!item.createdAt) item.createdAt = item.updatedAt;
@@ -88,43 +88,37 @@ window.PatientPigeonAdminSupport = function (context) {
       + (event.department ? '<small>' + esc(event.hospital + ' · ' + event.department) + '</small>' : '') + '</div></li>').join('') + '</ol>' : empty('No administrative activity yet.');
   }
   function overviewMarkup() {
-    return '<div class="admin-heading"><div><h2>Overview</h2><p class="admin-muted">Your workspace at a glance.</p></div><span class="admin-muted">' + esc(new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })) + '</span></div>'
-      + '<div id="admin-stats" class="dashboard-stats"></div><div class="dashboard-quick-actions" aria-label="Quick actions">'
-      + button('Add PDF leaflet', 'add') + button('Review leaflets', 'review') + (isSiteAdmin ? button('Review account requests', 'requests') : button('View sent leaflets', 'sent')) + '</div>'
-      + '<div id="overview-reminders" class="dashboard-reminders"></div><div class="dashboard-grid">'
-      + '<section class="admin-panel"><div class="dashboard-panel-heading"><h3>Distribution trend</h3>' + button('View statistics', 'statistics') + '</div><p class="admin-muted">Last 8 weeks · simulated sends and QR generation</p><div id="overview-trend"></div></section>'
-      + '<section class="admin-panel"><h3>Department activity</h3><p class="admin-muted">Distributions in the last 30 days</p><div id="overview-departments"></div></section>'
-      + '<section class="admin-panel"><div class="dashboard-panel-heading"><h3>Recently updated leaflets</h3>' + button('All leaflets', 'leaflets') + '</div><div id="overview-leaflets"></div></section>'
-      + '<section class="admin-panel"><div class="dashboard-panel-heading"><h3>' + (isSiteAdmin ? 'Pending requests' : 'Needs review') + '</h3>' + button('View all', isSiteAdmin ? 'requests' : 'review') + '</div><div id="overview-pending"></div></section></div>'
-      + '<section class="admin-panel dashboard-activity-panel"><h3>Recent administrative activity</h3><div id="overview-activity"></div><details id="activity-panel"><summary>Browse all activity</summary><div class="admin-filters"><div class="field"><label for="activity-search">Search activity</label><input type="search" id="activity-search" placeholder="Action, person or leaflet"></div><div class="field"><label for="activity-type">Activity type</label><select id="activity-type"><option value="">All activity</option><option value="leaflet">Leaflets</option>'
-      + (isSiteAdmin ? '<option value="account">Accounts</option><option value="permission">Permissions</option><option value="department">Departments</option>' : '') + '<option value="settings">Preferences</option></select></div>' + button('Export CSV', 'export-activity', 'id="export-activity"') + '</div><p id="activity-count" class="admin-muted" role="status"></p><div id="activity-list"></div></details></section>';
+    const sections = [
+      ['leaflets', 'Leaflets', 'Add, edit and review patient information leaflets.'],
+      ['sent', 'Sent leaflets', 'Sending history, statistics and department activity.'],
+      ['clinicians', 'Clinicians', isSiteAdmin ? 'Manage department assignments and admin roles.' : 'View your department’s clinicians and manage their access.'],
+      ...(isSiteAdmin ? [
+        ['requests', 'Admin requests', 'Review requests for department admin roles.'],
+        ['department-admins', 'Department admins', 'Manage department administrators and their roles.'],
+        ['departments', 'Departments', 'Create and manage hospital departments.']
+      ] : []),
+      ['settings', 'Settings', 'Profile, preferences and administrative activity history.']
+    ];
+    return '<div class="admin-heading"><div><h2>Overview</h2><p class="admin-muted">Where would you like to start?</p></div></div>'
+      + '<div class="dashboard-quick-actions" role="group" aria-label="Quick actions">'
+      + button('Add PDF leaflet', 'add') + button('View statistics', 'statistics') + button('Activity history', 'activity') + '</div>'
+      + '<section id="overview-attention" class="overview-attention" aria-labelledby="overview-attention-title" hidden><h3 id="overview-attention-title">Needs attention</h3><div id="overview-reminders" class="dashboard-reminders"></div></section>'
+      + '<nav class="overview-links" aria-label="Workspace sections">'
+      + sections.map(([section, title, description]) => '<a class="overview-link" href="#' + section + '" data-dashboard-action="' + section + '"><span><strong>' + esc(title) + '</strong><span>' + esc(description) + '</span></span><span class="overview-link-arrow" aria-hidden="true">→</span></a>').join('')
+      + '</nav>';
   }
   function renderOverview() {
-    const records = scopedDeliveries(), active = scopedLeaflets().filter((item) => item.publication !== 'Archived');
-    const review = active.filter((item) => reviewState(item) !== 'Reviewed');
-    const pending = isSiteAdmin ? context.requests().filter((item) => item.status === 'Pending') : [];
-    const month = deliveriesInRange(records, dateOffset(-29), dateOffset(0));
-    const previous = deliveriesInRange(records, dateOffset(-59), dateOffset(-30));
-    const difference = month.length - previous.length;
-    const stats = [
-      [records.length, 'Total distributions', month.length + ' in the last 30 days', 'sent'],
-      [active.length, 'Active leaflets', 'Draft and published', 'leaflets'],
-      [review.length, 'Needs review', 'Pending or out of date', 'review'],
-      isSiteAdmin ? [pending.length, 'Pending requests', 'Awaiting your decision', 'requests']
-        : [active.filter((item) => item.publication === 'Published' && reviewState(item) === 'Reviewed').length, 'Ready to send', 'Published and reviewed', 'ready']
-    ];
-    $('admin-stats').innerHTML = stats.map(([count, label, note, action]) => '<button type="button" class="dashboard-stat" data-dashboard-action="' + action + '"><span>' + label + '</span><strong>' + count + '</strong><small>' + note + '</small></button>').join('');
+    const review = scopedLeaflets().filter((item) => item.publication !== 'Archived' && reviewState(item) !== 'Reviewed');
+    const pending = isSiteAdmin ? context.requests().filter((item) => item.role === 'Department admin' && item.status === 'Pending') : [];
     const reminders = [];
-    if (settings.reviewReminders && review.length) reminders.push(button(review.length + ' leaflet' + (review.length === 1 ? '' : 's') + ' need review →', 'review'));
-    if (isSiteAdmin && settings.requestReminders && pending.length) reminders.push(button(pending.length + ' pending account request' + (pending.length === 1 ? '' : 's') + ' →', 'requests'));
-    $('overview-reminders').innerHTML = reminders.join(''); $('overview-reminders').hidden = !reminders.length;
-    $('overview-trend').innerHTML = trend(records, dateOffset(-55), dateOffset(0), 'overview-chart') + '<p class="dashboard-comparison">' + month.length + ' in the last 30 days · ' + (difference === 0 ? 'Same as' : Math.abs(difference) + (difference > 0 ? ' more than' : ' fewer than')) + ' the previous 30 days</p>';
-    $('overview-departments').innerHTML = departmentTable(month);
-    const recent = scopedLeaflets().slice().sort((a, b) => Date.parse(b.updatedAt || b.createdAt || 0) - Date.parse(a.updatedAt || a.createdAt || 0)).slice(0, 5);
-    $('overview-leaflets').innerHTML = recent.length ? '<ul class="dashboard-item-list">' + recent.map((item) => '<li><button type="button" class="dashboard-item-link" data-dashboard-leaflet="' + esc(item.id) + '"><strong>' + esc(item.title) + '</strong><small>' + esc(item.department + ' · ' + (item.updatedAt ? shortDay(localDay(item.updatedAt)) : 'Recently added')) + '</small></button>' + badge(item.publication, item.publication === 'Published' ? 'success' : 'neutral') + '</li>').join('') + '</ul>' : empty('No leaflets yet. Add a PDF to get started.');
-    $('overview-pending').innerHTML = isSiteAdmin ? (pending.length ? '<ul class="dashboard-item-list">' + pending.slice(0, 4).map((item) => '<li><div><strong>' + esc(item.name) + '</strong><small>' + esc(item.role + ' · ' + item.department) + '</small><small>' + esc(item.hospital) + '</small></div>' + badge('Pending', 'warning') + '</li>').join('') + '</ul>' : empty('No pending account requests.'))
-      : (review.length ? '<ul class="dashboard-item-list">' + review.slice(0, 4).map((item) => '<li><button type="button" class="dashboard-item-link" data-dashboard-leaflet="' + esc(item.id) + '"><strong>' + esc(item.title) + '</strong><small>' + esc(item.department) + '</small></button>' + badge(reviewState(item), 'warning') + '</li>').join('') + '</ul>' : empty('All active leaflets are reviewed.'));
-    $('overview-activity').innerHTML = activityRows(visibleActivity().slice(0, 4));
+    if (settings.reviewReminders && review.length) reminders.push(button(review.length + ' leaflet' + (review.length === 1 ? ' needs' : 's need') + ' review →', 'review'));
+    if (isSiteAdmin && settings.requestReminders && pending.length) reminders.push(button(pending.length + ' pending admin request' + (pending.length === 1 ? '' : 's') + ' →', 'requests'));
+    $('overview-reminders').innerHTML = reminders.join('');
+    $('overview-reminders').hidden = $('overview-attention').hidden = !reminders.length;
+  }
+  function activityMarkup() {
+    return '<section class="admin-panel dashboard-section" aria-labelledby="activity-title"><h3 id="activity-title">Administrative activity</h3><details id="activity-panel"><summary>Browse activity history</summary><div class="admin-filters"><div class="field"><label for="activity-search">Search activity</label><input type="search" id="activity-search" placeholder="Action, person or leaflet"></div><div class="field"><label for="activity-type">Activity type</label><select id="activity-type"><option value="">All activity</option><option value="leaflet">Leaflets</option>'
+      + '<option value="account">Clinician access</option>' + (isSiteAdmin ? '<option value="permission">Admin roles</option><option value="department">Departments</option>' : '') + '<option value="settings">Preferences</option></select></div>' + button('Export CSV', 'export-activity', 'id="export-activity"') + '</div><p id="activity-count" class="admin-muted" role="status"></p><div id="activity-list"></div></details></section>';
   }
   function sentMarkup() {
     return '<div class="admin-heading"><div><h2>Sent leaflets</h2><p class="admin-muted">Simulated sends and QR generation. Delivery and reading are not tracked.</p></div>' + button('Export CSV', 'export-sent', 'id="export-sent"') + '</div>'
@@ -133,7 +127,7 @@ window.PatientPigeonAdminSupport = function (context) {
       + (isSiteAdmin ? '<div class="field"><label for="sent-hospital">Hospital</label><select id="sent-hospital"></select></div><div class="field"><label for="sent-department">Department</label><select id="sent-department"></select></div>' : '')
       + '<div class="field"><label for="sent-from">From</label><input type="date" id="sent-from" min="1900-01-01" max="9999-12-31"></div><div class="field"><label for="sent-to">To</label><input type="date" id="sent-to" min="1900-01-01" max="9999-12-31"></div>' + button('Clear filters', 'clear-sent') + '</div><p id="sent-error" class="admin-error" role="alert"></p>'
       + '<div class="dashboard-toolbar"><p class="admin-muted" id="sent-count" role="status"></p><div class="admin-view-switch" role="group" aria-label="Sent leaflet view">'
-      + ['standard', 'compressed', 'statistics'].map((view) => '<button type="button" class="admin-button" data-sent-view="' + view + '" aria-pressed="' + (view === sentView) + '" aria-controls="sent-list sent-statistics">' + view[0].toUpperCase() + view.slice(1) + '</button>').join('') + '</div></div><div id="sent-list"></div><div id="sent-statistics" hidden></div>';
+      + sentViews.map((view) => '<button type="button" class="admin-button" data-sent-view="' + view + '" aria-pressed="' + (view === sentView) + '" aria-controls="sent-list sent-statistics">' + view[0].toUpperCase() + view.slice(1) + '</button>').join('') + '</div></div><div id="sent-list"></div><div id="sent-statistics" hidden></div>';
   }
   function refreshSentScope() {
     if (!isSiteAdmin) return;
@@ -179,9 +173,7 @@ window.PatientPigeonAdminSupport = function (context) {
     if (sentView === 'statistics') {
       $('sent-statistics').innerHTML = records.length ? sentStatistics(records) : empty('No distributions match these filters.'); return;
     }
-    $('sent-list').className = sentView === 'standard' ? 'admin-records sent-standard' : '';
-    $('sent-list').innerHTML = !records.length ? empty('No distributions match these filters.') : sentView === 'compressed' ? compressedSent(records)
-      : records.map((item) => '<article class="admin-record"><div class="admin-record-top"><div><h3>' + esc(item.title) + '</h3><p class="admin-muted">' + esc(item.hospital + ' · ' + item.department) + '</p></div><div class="admin-badges">' + badge(methods[item.method]) + (item.sample ? badge('Sample', 'neutral') : '') + '</div></div><dl class="admin-metadata"><div><dt>Clinician</dt><dd>' + esc(item.clinician) + '</dd></div><div><dt>Date and time</dt><dd>' + esc(timestamp(item.sentAt)) + '</dd></div></dl></article>').join('');
+    $('sent-list').innerHTML = records.length ? compressedSent(records) : empty('No distributions match these filters.');
   }
   function activityRecords() {
     const search = $('activity-search').value.trim().toLowerCase(), type = $('activity-type').value;
@@ -194,11 +186,12 @@ window.PatientPigeonAdminSupport = function (context) {
   function settingsMarkup() {
     return '<div class="admin-heading"><div><h2>Settings</h2><p class="admin-muted">Preferences apply to this demo session.</p></div></div><form id="settings-form" class="admin-form" novalidate><div class="settings-grid">'
       + '<fieldset class="admin-panel"><legend>Profile</legend><div class="field"><label for="setting-name">Display name</label><input id="setting-name" name="name" maxlength="100" autocomplete="name" required></div><div class="field"><label for="setting-email">NHS email</label><input id="setting-email" type="email" value="' + esc(context.email) + '" readonly></div><p class="admin-muted">' + (isSiteAdmin ? 'Site admin' : 'Department admin') + '</p><p id="profile-scope" class="admin-muted">' + esc(context.scopeLabel()) + '</p></fieldset>'
-      + '<fieldset class="admin-panel"><legend>Workspace preferences</legend><div class="field"><label for="setting-view">Default leaflet view</label><select id="setting-view"><option value="grid">Grid</option><option value="compressed">Compressed</option></select></div><div class="field"><label for="setting-sent-view">Default sent leaflet view</label><select id="setting-sent-view"><option value="standard">Standard</option><option value="compressed">Compressed</option><option value="statistics">Statistics</option></select></div></fieldset>'
-      + '<fieldset class="admin-panel"><legend>Notifications</legend><p class="admin-muted">Show reminders in Overview.</p><label class="settings-checkbox"><input id="setting-review-reminders" type="checkbox"><span>Leaflets needing review</span></label>' + (isSiteAdmin ? '<label class="settings-checkbox"><input id="setting-request-reminders" type="checkbox"><span>Pending account requests</span></label>' : '') + '</fieldset>'
+      + '<fieldset class="admin-panel"><legend>Workspace preferences</legend><div class="field"><label for="setting-view">Default leaflet view</label><select id="setting-view"><option value="grid">Grid</option><option value="compressed">Compressed</option></select></div><div class="field"><label for="setting-sent-view">Default sent leaflet view</label><select id="setting-sent-view">' + sentViews.map((view) => '<option value="' + view + '">' + view[0].toUpperCase() + view.slice(1) + '</option>').join('') + '</select></div></fieldset>'
+      + '<fieldset class="admin-panel"><legend>Notifications</legend><p class="admin-muted">Show reminders in Overview.</p><label class="settings-checkbox"><input id="setting-review-reminders" type="checkbox"><span>Leaflets needing review</span></label>' + (isSiteAdmin ? '<label class="settings-checkbox"><input id="setting-request-reminders" type="checkbox"><span>Pending admin requests</span></label>' : '') + '</fieldset>'
       + (isSiteAdmin ? '<fieldset class="admin-panel"><legend>System defaults</legend><div class="field"><label for="setting-days">New leaflet review interval (days)</label><input type="number" id="setting-days" min="1" max="3650" step="1" required></div><p class="admin-muted">Used for new leaflets. Existing review dates stay as recorded.</p></fieldset>' : '')
       + '</div><p id="settings-error" class="admin-error" role="alert"></p><div class="admin-actions"><button type="submit" class="submit-btn">Save preferences</button>' + button('Discard changes', 'discard-settings') + '</div></form>'
-      + '<section class="admin-panel dashboard-section"><h3>Demo access</h3><p class="admin-muted">Sign-in and permissions are simulated. Password changes and multi-factor authentication are unavailable.</p><div class="admin-actions"><a class="admin-button" href="login.html" id="switch-admin-role">Switch admin role</a><button type="button" class="admin-button admin-danger" id="reset-demo">Reset ' + (isSiteAdmin ? 'admin' : 'department') + ' demo</button></div></section>';
+      + activityMarkup()
+      + '<section class="admin-panel dashboard-section"><h3>Demo access</h3><p class="admin-muted">Sign-in and permissions are simulated. Password changes and multi-factor authentication are unavailable.</p><div class="admin-actions"><a class="admin-button" href="../../index.html#admin-login" id="switch-admin-role">Switch admin role</a><button type="button" class="admin-button admin-danger" id="reset-demo">Reset ' + (isSiteAdmin ? 'admin' : 'department') + ' demo</button></div></section>';
   }
   function renderSettings() {
     $('setting-name').value = settings.name; $('setting-view').value = settings.view; $('setting-sent-view').value = settings.sentView;
@@ -211,7 +204,7 @@ window.PatientPigeonAdminSupport = function (context) {
     const name = $('setting-name').value.trim(), days = isSiteAdmin ? Number($('setting-days').value) : settings.reviewDays;
     const invalid = !name || name.length > 100 ? $('setting-name') : isSiteAdmin && (!Number.isInteger(days) || days < 1 || days > 3650) ? $('setting-days') : null;
     if (invalid) { invalid.setAttribute('aria-invalid', 'true'); $('settings-error').textContent = invalid.id === 'setting-name' ? 'Enter a display name of up to 100 characters.' : 'Enter a review interval from 1 to 3650 whole days.'; invalid.focus(); return; }
-    if (!['grid', 'compressed'].includes($('setting-view').value) || !['standard', 'compressed', 'statistics'].includes($('setting-sent-view').value)) return;
+    if (!['grid', 'compressed'].includes($('setting-view').value) || !sentViews.includes($('setting-sent-view').value)) return;
     const updated = { name, view: $('setting-view').value, sentView: $('setting-sent-view').value, reviewDays: days,
       reviewReminders: $('setting-review-reminders').checked, requestReminders: isSiteAdmin ? $('setting-request-reminders').checked : settings.requestReminders };
     const changed = JSON.stringify(updated) !== JSON.stringify(settings);
@@ -232,18 +225,26 @@ window.PatientPigeonAdminSupport = function (context) {
     sentView = settings.sentView;
   }
   function handleClick(event) {
-    const leaflet = event.target.closest('[data-dashboard-leaflet]');
-    if (leaflet) { if (scopedLeaflets().some((item) => item.id === leaflet.dataset.dashboardLeaflet)) context.manageLeaflet(leaflet.dataset.dashboardLeaflet); return; }
     const view = event.target.closest('[data-sent-view]');
-    if (view) { sentView = view.dataset.sentView; renderSent(); return; }
+    if (view && sentViews.includes(view.dataset.sentView)) { sentView = view.dataset.sentView; renderSent(); return; }
     const control = event.target.closest('[data-dashboard-action]');
     if (!control) return;
+    if (control.tagName === 'A') {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+    }
     const action = control.dataset.dashboardAction;
     if (action === 'add') context.addLeaflet();
     else if (action === 'review') context.reviewLeaflets();
     else if (action === 'ready') context.filterReady();
     else if (action === 'statistics') { sentView = 'statistics'; context.setSection('sent', true); }
-    else if (['requests', 'sent', 'leaflets'].includes(action)) context.setSection(action, true);
+    else if (action === 'activity') {
+      context.setSection('settings', true);
+      $('activity-panel').open = true;
+      $('activity-panel').querySelector('summary').focus();
+      $('activity-panel').scrollIntoView?.({ block: 'start' });
+    }
+    else if (['requests', 'clinicians', 'sent', 'leaflets', 'department-admins', 'departments', 'settings'].includes(action)) context.setSection(action, true);
     else if (action === 'clear-sent') { ['sent-search', 'sent-method', 'sent-from', 'sent-to', 'sent-hospital', 'sent-department'].forEach((id) => { if ($(id)) $(id).value = ''; }); renderSent(); }
     else if (action === 'discard-settings') { renderSettings(); notify('Unsaved preferences discarded.'); }
     else if (action === 'export-sent') { const records = sentRecords(); if (records.length) exportCsv('patient-pigeon-distributions.csv', ['Leaflet', 'Hospital', 'Department', 'Clinician', 'Method', 'Timestamp', 'Sample'], records.map((item) => [item.title, item.hospital, item.department, item.clinician, methods[item.method], item.sentAt, item.sample ? 'Yes' : 'No'])); }

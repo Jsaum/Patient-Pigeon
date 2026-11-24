@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Welcome</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261124-page-scroll">
 </head>
 <body class="bg-glow">
 
@@ -26,89 +26,104 @@
     </div>
   </main>
 
-  <!-- Clinician login / sign up popup -->
+  <!-- Clinician and admin access popup -->
   <div class="overlay" id="loginOverlay" aria-hidden="true">
     <div class="modal" role="dialog" aria-modal="true" aria-label="Clinician access">
       <button type="button" class="modal-close" id="modalClose" aria-label="Close">&times;</button>
 
-      <div class="tabs" role="tablist">
-        <button type="button" class="tab active" role="tab" data-tab="login" aria-selected="true">Login</button>
-        <button type="button" class="tab" role="tab" data-tab="signup" aria-selected="false">Sign up</button>
+      <div id="clinician-access">
+        <div class="tabs" role="tablist" aria-label="Clinician access">
+          <button type="button" class="tab active" role="tab" data-tab="login" aria-selected="true">Login</button>
+          <button type="button" class="tab" role="tab" data-tab="signup" aria-selected="false">Sign up</button>
+        </div>
+
+        <!-- Login tab -->
+        <form class="panel active" id="panel-login" data-panel="login" novalidate>
+          <p class="access-note">NHS email addresses get immediate clinician access.</p>
+          <div class="field">
+            <label for="login-email">Email address</label>
+            <div class="email-wrap">
+              <input type="text" inputmode="email" id="login-email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="login-email-suffix login-error">
+              <span class="email-suffix" id="login-email-suffix">@nhs.scot</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input type="password" id="login-password" name="password" autocomplete="off" required>
+          </div>
+
+          <p id="login-error" class="access-error" role="alert"></p>
+          <button type="submit" class="submit-btn">Login</button>
+          <div class="modal-footer"><button type="button" class="admin-link" data-access-mode="admin">Admin login</button></div>
+        </form>
+
+        <!-- Sign up tab -->
+        <form class="panel" id="panel-signup" data-panel="signup" novalidate>
+          <p class="access-note">Use your NHS email to get started. No approval needed.</p>
+          <div class="field">
+            <label for="signup-name">Full name</label>
+            <input type="text" id="signup-name" name="fullname" autocomplete="off" required maxlength="100">
+          </div>
+
+          <div class="field">
+            <label for="signup-email">Email address</label>
+            <div class="email-wrap">
+              <input type="text" inputmode="email" id="signup-email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="signup-email-suffix signup-error">
+              <span class="email-suffix" id="signup-email-suffix">@nhs.scot</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="signup-password">Password</label>
+            <input type="password" id="signup-password" name="password" autocomplete="off" required>
+          </div>
+
+          <div class="field">
+            <label for="signup-hospital">Hospital</label>
+            <select id="signup-hospital" name="hospital" required></select>
+          </div>
+
+          <div class="field">
+            <label for="signup-department">Department</label>
+            <select id="signup-department" name="department" required></select>
+          </div>
+
+          <p id="signup-error" class="access-error" role="alert"></p>
+          <button type="submit" class="submit-btn">Sign up</button>
+        </form>
       </div>
 
-      <!-- Login tab -->
-      <form class="panel active" id="panel-login" data-panel="login" novalidate>
-        <div class="field">
-          <label for="login-email">Email address</label>
-          <div class="email-wrap">
-            <input type="text" inputmode="email" id="login-email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="login-email-suffix">
-            <span class="email-suffix" id="login-email-suffix">@nhs.scot</span>
+      <div id="admin-access" hidden>
+        <h2 class="access-heading">Admin login</h2>
+        <form class="access-form" id="admin-login-form" action="pages/admin/home.html">
+          <fieldset class="access-role-picker">
+            <legend class="access-sr-only">Admin role</legend>
+            <div class="access-role-options">
+              <label class="access-role-option"><input type="radio" name="adminRole" value="department" checked required><span>Department admin</span></label>
+              <label class="access-role-option"><input type="radio" name="adminRole" value="site" required><span>Site admin</span></label>
+            </div>
+          </fieldset>
+          <p class="access-note" id="admin-login-scope">Manage leaflets, clinician access and sent history for your assigned department.</p>
+          <div class="field">
+            <label for="admin-email">NHS email</label>
+            <input type="email" id="admin-email" name="email" value="john.doe@nhs.scot" autocomplete="username" spellcheck="false" autocapitalize="none" required>
           </div>
-        </div>
-
-        <div class="field">
-          <label for="login-password">Password</label>
-          <input type="password" id="login-password" name="password" autocomplete="off">
-        </div>
-
-        <button type="submit" class="submit-btn">Login</button>
-        <div class="modal-footer"><a href="pages/admin/login.html" class="admin-link">Admin login</a></div>
-      </form>
-
-      <!-- Sign up tab -->
-      <form class="panel" id="panel-signup" data-panel="signup" novalidate>
-        <div class="field">
-          <label for="signup-name">Full name</label>
-          <input type="text" id="signup-name" name="fullname" autocomplete="off">
-        </div>
-
-        <div class="field">
-          <label for="signup-email">Email address</label>
-          <div class="email-wrap">
-            <input type="text" inputmode="email" id="signup-email" name="email" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="signup-email-suffix">
-            <span class="email-suffix" id="signup-email-suffix">@nhs.scot</span>
+          <div class="field">
+            <label for="admin-password">Password</label>
+            <input type="password" id="admin-password" name="password" value="password" autocomplete="current-password" required>
           </div>
-        </div>
-
-        <div class="field">
-          <label for="signup-password">Password</label>
-          <input type="password" id="signup-password" name="password" autocomplete="off">
-        </div>
-
-        <div class="field">
-          <label for="signup-hospital">Default hospital</label>
-          <div class="combo">
-            <input type="text" id="signup-hospital" name="hospital" placeholder="Select or search..." autocomplete="off"
-                   role="combobox" aria-expanded="false" aria-autocomplete="list">
-            <span class="chevron" aria-hidden="true"></span>
-            <ul class="options" role="listbox">
-              <li role="option">Aberdeen Royal Infirmary (Aberdeen)</li>
-              <li role="option">Raigmore Hospital (Inverness)</li>
-              <li role="option">Ninewells Hospital (Dundee)</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="signup-department">Default department</label>
-          <div class="combo">
-            <input type="text" id="signup-department" name="department" placeholder="Select or search..." autocomplete="off"
-                   role="combobox" aria-expanded="false" aria-autocomplete="list">
-            <span class="chevron" aria-hidden="true"></span>
-            <ul class="options" role="listbox">
-              <li role="option">Emergency Department (ED)</li>
-              <li role="option">Rheumatology</li>
-              <li role="option">AMIA</li>
-            </ul>
-          </div>
-        </div>
-
-        <button type="submit" class="submit-btn">Sign up</button>
-      </form>
+          <p id="admin-login-error" class="access-error" role="alert"></p>
+          <button type="submit" class="submit-btn" id="admin-login-submit" disabled>Log in as department admin</button>
+          <div class="modal-footer"><button type="button" class="admin-link" data-access-mode="clinician">Back to clinician login</button></div>
+        </form>
+      </div>
     </div>
   </div>
 
   <script src="js/script.js"></script>
-  <script src="js/landing.js"></script>
+  <script src="js/demo-accounts.js?v=20261124-access"></script>
+  <script src="js/admin-login.js?v=20261124-modal-2"></script>
+  <script src="js/landing.js?v=20261124-page-scroll"></script>
 </body>
 </html>

@@ -62,7 +62,9 @@
   window.PatientPigeonDeliveries = {
     list,
     record(titles, hospital, department, method) {
-      const records = titles.map((title) => ({ title, hospital, department, method, clinician: 'John Doe', sentAt: new Date().toISOString() })).filter(valid);
+      const user = window.PatientPigeonAccounts?.current();
+      if (!window.PatientPigeonAccounts?.hasAccess(user)) return;
+      const records = titles.map((title) => ({ title, hospital, department, method, clinician: user.name, sentAt: new Date().toISOString() })).filter(valid);
       save(list().concat(records)); // Store document snapshots only, without recipient contact details.
     },
     reset(scope) {

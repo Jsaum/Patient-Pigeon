@@ -84,7 +84,7 @@
     const q = (selector) => root.querySelector(selector);
     const ownedUrls = new Set();
     const expanded = new Set();
-    let view = context.initialView === 'compressed' ? 'compressed' : 'grid';
+    let view = context.initialView === 'grid' ? 'grid' : 'compressed';
     let dialog, initialFocus, managedId, returnAction, step, cleanupStep, initialized = false;
     let filters = { search: '', department: '', status: 'active', review: '' };
 
@@ -130,8 +130,8 @@
         + '<div class="field"><label for="lf-status">Status</label><select id="lf-status"><option value="active">Active leaflets</option><option value="all">All statuses</option><option>Draft</option><option>Published</option><option>Archived</option></select></div>'
         + '<div class="field"><label for="lf-review">Review</label><select id="lf-review"><option value="">All review states</option><option value="needs-review">Needs review</option><option>Pending review</option><option>Reviewed</option><option>Outdated</option></select></div>'
         + button('Clear', 'clear') + '</div><div class="lf-toolbar"><p class="admin-muted" data-lf-count role="status"></p>'
-        + '<div class="admin-view-switch" role="group" aria-label="Leaflet view">' + ['grid', 'compressed'].map((name) => '<button type="button" class="admin-button" data-lf-view="' + name + '" aria-pressed="' + (name === 'grid') + '" aria-controls="lf-list">' + (name === 'grid' ? 'Grid' : 'Compressed') + '</button>').join('') + '</div></div>'
-        + '<div id="lf-list" class="lf-grid"></div></div>';
+        + '<div class="admin-view-switch" role="group" aria-label="Leaflet view">' + ['grid', 'compressed'].map((name) => '<button type="button" class="admin-button" data-lf-view="' + name + '" aria-pressed="' + (name === view) + '" aria-controls="lf-list">' + (name === 'grid' ? 'Grid' : 'Compressed') + '</button>').join('') + '</div></div>'
+        + '<div id="lf-list" class="lf-' + view + '"></div></div>';
     }
     function render() {
       if (!initialized) return;
@@ -460,13 +460,13 @@
     function filter(values) { Object.keys(filters).forEach((key) => { if (Object.hasOwn(values, key)) filters[key] = String(values[key]); }); render(); }
     function reset(options = {}) {
       if (dialog?.open) dialog.close(); cleanupStep?.(); cleanupStep = null; managedId = null; expanded.clear(); sweepUrls();
-      clearFilters(false); if (options.view) view = ['grid', 'compressed'].includes(options.view) ? options.view : 'grid'; render();
+      clearFilters(false); if (options.view) view = ['grid', 'compressed'].includes(options.view) ? options.view : 'compressed'; render();
     }
     function init() {
       if (initialized) return;
       if (!root || !q('#lf-list')) throw new Error('Mount leafletUI.markup() in the leaflet section before init().');
-      dialog = document.createElement('dialog'); dialog.id = 'lf-dialog'; dialog.className = 'lf-dialog'; dialog.setAttribute('aria-labelledby', 'lf-dialog-title');
-      dialog.innerHTML = '<div class="lf-dialog-header"><h2 id="lf-dialog-title" tabindex="-1"></h2>' + button('<span aria-hidden="true">×</span><span class="lf-sr-only">Close leaflet dialog</span>', 'close', '', 'lf-close') + '</div><div class="lf-dialog-body" data-lf-body></div>';
+      dialog = document.createElement('dialog'); dialog.id = 'lf-dialog'; dialog.className = 'lf-dialog modal-scroll-surface'; dialog.setAttribute('aria-labelledby', 'lf-dialog-title');
+      dialog.innerHTML = '<div class="lf-dialog-panel modal-scroll-panel"><div class="lf-dialog-header"><h2 id="lf-dialog-title" tabindex="-1"></h2>' + button('<span aria-hidden="true">×</span><span class="lf-sr-only">Close leaflet dialog</span>', 'close', '', 'lf-close') + '</div><div class="lf-dialog-body" data-lf-body></div></div>';
       document.body.append(dialog);
       root.addEventListener('click', handleClick); root.addEventListener('input', handleFilter); root.addEventListener('change', handleFilter); root.addEventListener('toggle', handleToggle, true);
       dialog.addEventListener('click', handleClick); dialog.addEventListener('toggle', handleToggle, true);
