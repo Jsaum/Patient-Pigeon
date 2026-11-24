@@ -2,7 +2,7 @@
   'use strict';
   const key = 'patient-pigeon-demo-deliveries';
   const sampleVersionKey = key + '-sample-version';
-  const sampleVersion = '2';
+  const sampleVersion = '3';
   let fallback;
   function sampleRecords() {
     const hospitals = ['Aberdeen Royal Infirmary', 'Raigmore Hospital', 'Ninewells Hospital'];
@@ -12,18 +12,21 @@
       ['Wrist injury: patient information', 'Joint care: patient information', 'Preparing for your appointment'],
       ['After your hospital visit', 'Rheumatology: follow-up advice', 'Preparing for your appointment']
     ];
-    return hospitals.flatMap((hospital, hospitalIndex) => departments.flatMap((department, departmentIndex) =>
-      ['email', 'sms', 'qr'].map((method, methodIndex) => {
-        const index = hospitalIndex * 9 + departmentIndex * 3 + methodIndex;
+    return hospitals.flatMap((hospital, hospitalIndex) => departments.flatMap((department, departmentIndex) => {
+      const group = hospitalIndex * 3 + departmentIndex;
+      return Array.from({ length: 6 + (8 - group) * 2 }, (_, index) => {
+        const method = ['email', 'email', 'sms', 'qr'][index % 4];
+        const ageInDays = (index * 5 + group * 3) % 56;
+        const sent = new Date(); sent.setDate(sent.getDate() - ageInDays); sent.setHours(9 + index % 8, 10 + group * 3, 0, 0);
+        if (sent > new Date()) sent.setDate(sent.getDate() - 1);
         return {
-          id: 'sample-delivery-' + index, sample: true, hospital, department,
-          departmentId: 'department-' + (hospitalIndex * 3 + departmentIndex + 1),
-          title: index === 1 ? 'Ankle injury: patient information' : titles[hospitalIndex][departmentIndex],
-          clinician: 'John Doe',
-          method, sentAt: new Date(Date.now() - (25 + index * 720) * 60000).toISOString()
+          id: 'sample-delivery-' + group + '-' + index, sample: true, hospital, department,
+          departmentId: 'department-' + (group + 1),
+          title: group === 0 && index % 3 === 1 ? 'Ankle injury: patient information' : titles[hospitalIndex][departmentIndex],
+          clinician: ['John Doe', 'Priya Shah', 'Alex Murray'][group % 3], method, sentAt: sent.toISOString()
         };
-      })
-    ));
+      });
+    }));
   }
   function valid(record) {
     return record && ['title', 'hospital', 'department', 'clinician', 'sentAt'].every((field) => typeof record[field] === 'string')
@@ -45,7 +48,7 @@
           const visible = records.filter(valid);
           // Add the richer examples once, retaining sends already made in this tab.
           if (sessionStorage.getItem(sampleVersionKey) !== sampleVersion) {
-            const updated = visible.concat(sampleRecords().filter((sample) => !visible.some((item) => item.id === sample.id)));
+            const updated = visible.filter((item) => !item.sample).concat(sampleRecords());
             save(updated);
             return updated;
           }
