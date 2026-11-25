@@ -1,5 +1,4 @@
 (function () {
-  // Prototype credentials are simulated; NHS eligibility and revoked access are enforced locally.
   var HOME_URL = 'pages/clinician/home.html';
   var accounts = window.PatientPigeonAccounts;
 
@@ -124,9 +123,6 @@
       window.location.href = HOME_URL;
     });
   });
-  if (new URLSearchParams(window.location.search).get('access') === 'revoked') {
-    openModal(); document.getElementById('login-error').textContent = 'Your clinician access has been revoked. Contact your department admin.';
-  }
 
   // Email fields: "@nhs.scot" stays on the end so users only need to type the first part.
   // If they type their own "@domain" the suffix hides and what they typed is used instead.

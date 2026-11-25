@@ -24,7 +24,6 @@
       return { department: department?.name || 'Unassigned', hospital: hospitalFor(department)?.name || 'Unknown hospital' };
     };
     const validDepartment = (id, hospitalId) => context.departments().find((department) => department.id === id && department.active && (!hospitalId || department.hospitalId === hospitalId));
-    const nhsEmail = window.PatientPigeonAccounts.isNHSEmail;
     const emailKey = (email) => String(email).trim().toLowerCase();
     const nameKey = (name) => String(name).trim().replace(/\s+/g, ' ').toLowerCase();
     const formatDate = (value) => value ? new Date(value + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
@@ -61,7 +60,6 @@
       return '<h2>' + config.title + '</h2>'
         + '<div class="aa-filters"><div class="field"><label for="' + prefix + '-search">Search name or email</label><input type="search" id="' + prefix + '-search" placeholder="Name or NHS email" data-account-filter="' + config.key + '"></div>'
         + (canManage() ? '<div class="field"><label for="' + prefix + '-department">Department</label><select id="' + prefix + '-department" data-account-filter="' + config.key + '"></select></div>' : '')
-        + (config.key === 'clinicians' ? '<div class="field"><label for="account-clinicians-status">Status</label><select id="account-clinicians-status" data-account-filter="clinicians"><option value="">All clinicians</option><option value="active">Active</option><option value="revoked">Revoked</option></select></div>' : '')
         + (config.key === 'requests' ? '<div class="field"><label for="account-requests-status">Status</label><select id="account-requests-status" data-account-filter="requests"><option value="Pending">Pending</option><option value="">All requests</option><option value="Approved">Approved</option><option value="Rejected">Rejected</option></select></div>' : '')
         + '<button type="button" class="admin-button" data-account-clear="' + config.key + '">Clear filters</button></div>'
         + '<div class="aa-toolbar"><p class="admin-muted" id="' + prefix + '-count" role="status" aria-live="polite"></p>'
@@ -106,17 +104,17 @@
 
     function statuses(item, key) {
       if (key === 'requests') return badge(item.role) + badge(item.status, item.status === 'Approved' ? 'success' : item.status === 'Pending' ? 'pending' : 'neutral');
-      if (key === 'clinicians') return badge(item.accessRevoked ? 'Access revoked' : 'Active', item.accessRevoked ? 'neutral' : 'success')
+      if (key === 'clinicians') return badge('Active', 'success')
         + (item.isDepartmentAdmin ? badge('Department admin') : '');
-      return badge('Department admin') + (item.isClinician ? badge(item.accessRevoked ? 'Clinician access revoked' : 'NHS clinician', item.accessRevoked ? 'neutral' : 'success') : '');
+      return badge('Department admin') + (item.isClinician ? badge('NHS clinician', 'success') : '');
     }
 
     function actions(item, key) {
-      if (key === 'requests') return item.status === 'Pending' ? (nhsEmail(item.email) ? button('Approve request', 'approve-request', item.id) : '<span class="admin-error">NHS email required</span>') + button('Reject request', 'reject-request', item.id, true) : '';
+      if (key === 'requests') return item.status === 'Pending' ? button('Approve request', 'approve-request', item.id) + button('Reject request', 'reject-request', item.id, true) : '';
       if (key === 'department-admins') return button('Transfer department', 'assign-user', item.id) + button('Revoke admin role', 'revoke-admin', item.id, true);
-      if (!canManage()) return button(item.accessRevoked ? 'Restore access' : 'Revoke access', item.accessRevoked ? 'restore-access' : 'revoke-access', item.id, !item.accessRevoked);
+      if (!canManage()) return '';
       return button('Change department', 'assign-user', item.id)
-        + (!item.isDepartmentAdmin && !item.accessRevoked ? button('Grant admin role', 'grant-admin', item.id) : '');
+        + (!item.isDepartmentAdmin ? button('Grant admin role', 'grant-admin', item.id) : '');
     }
 
     function note(item, key) {
@@ -138,7 +136,7 @@
           const location = scope(item);
           return '<tr><th scope="row"><strong>' + esc(item.name) + '</strong><span class="aa-email">' + esc(item.email) + '</span>'
             + (note(item, config.key) ? '<span class="aa-row-note">' + esc(note(item, config.key)) + '</span>' : '') + '</th><td data-label="Department">' + esc(location.department) + '<span class="aa-row-note">' + esc(location.hospital) + '</span></td>'
-            + '<td data-label="Status"><div class="aa-badges">' + statuses(item, config.key) + '</div></td><td><div class="aa-actions">' + (actions(item, config.key) || 'No actions') + '</div></td></tr>';
+            + '<td data-label="Status"><div class="aa-badges">' + statuses(item, config.key) + '</div></td><td><div class="aa-actions">' + actions(item, config.key) + '</div></td></tr>';
         }).join('') + '</tbody></table>';
     }
 
@@ -150,10 +148,8 @@
         if ($(prefix + '-department')) refreshOptions($(prefix + '-department'), departmentOptions('', '', true));
         const search = $(prefix + '-search').value.trim().toLowerCase();
         const departmentId = $(prefix + '-department')?.value || '';
-        const status = config.key === 'clinicians' ? $('account-clinicians-status').value : '';
         const all = config.key === 'requests' ? context.requests().filter((item) => item.role === 'Department admin') : context.users().filter((user) => inScope(user) && (config.key === 'clinicians' ? user.isClinician : user.isDepartmentAdmin));
         const filtered = all.filter((item) => (!departmentId || item.departmentId === departmentId) && (item.name + ' ' + item.email).toLowerCase().includes(search)
-          && (!status || Boolean(item.accessRevoked) === (status === 'revoked'))
           && (config.key !== 'requests' || !$('account-requests-status').value || item.status === $('account-requests-status').value));
         $(prefix + '-count').textContent = filtered.length + ' of ' + all.length + (config.key === 'requests' ? ' requests' : ' people');
         $(config.list).className = 'aa-records aa-view-' + views[config.key];
@@ -171,7 +167,7 @@
       $('department-count').textContent = filtered.length + ' of ' + context.departments().length + ' departments';
       $('department-list').innerHTML = filtered.length ? filtered.map((department) => '<article class="aa-card"><div class="aa-card-heading"><div><h3>' + esc(department.name) + '</h3><p class="admin-muted">' + esc(hospitalFor(department)?.name) + '</p></div>' + badge(department.active ? 'Active' : 'Inactive', department.active ? 'success' : 'neutral') + '</div>'
         + (department.description ? '<p class="aa-department-description">' + esc(department.description) + '</p>' : '')
-        + '<dl class="aa-department-stats">' + [['Active clinicians', context.users().filter((user) => user.departmentId === department.id && user.isClinician && !user.accessRevoked).length], ['Department admins', context.users().filter((user) => user.departmentId === department.id && user.isDepartmentAdmin).length], ['Leaflets', context.leaflets().filter((leaflet) => leaflet.departmentId === department.id).length]]
+        + '<dl class="aa-department-stats">' + [['Active clinicians', context.users().filter((user) => user.departmentId === department.id && user.isClinician).length], ['Department admins', context.users().filter((user) => user.departmentId === department.id && user.isDepartmentAdmin).length], ['Leaflets', context.leaflets().filter((leaflet) => leaflet.departmentId === department.id).length]]
           .map(([label, count]) => '<div><dt>' + label + '</dt><dd>' + count + '</dd></div>').join('') + '</dl><div class="aa-actions">' + button('Edit department', 'edit-department', department.id) + '</div></article>').join('') : empty('No departments match. Change or clear the filters.');
     }
 
@@ -180,7 +176,6 @@
     function reset() {
       if (!mounted) return;
       configurations.forEach(({ key }) => { views[key] = layouts(key)[0]; if ($('account-' + key + '-search')) $('account-' + key + '-search').value = ''; if ($('account-' + key + '-department')) $('account-' + key + '-department').value = ''; });
-      $('account-clinicians-status').value = '';
       if (canManage()) { $('account-requests-status').value = 'Pending'; $('department-search').value = ''; $('hospital-filter').value = ''; }
       render();
     }
@@ -197,13 +192,12 @@
       if (clear) {
         const key = clear.dataset.accountClear;
         if (key === 'departments') { $('department-search').value = ''; $('hospital-filter').value = ''; }
-        else { $('account-' + key + '-search').value = ''; if ($('account-' + key + '-department')) $('account-' + key + '-department').value = ''; if (key === 'requests') $('account-requests-status').value = 'Pending'; if (key === 'clinicians') $('account-clinicians-status').value = ''; }
+        else { $('account-' + key + '-search').value = ''; if ($('account-' + key + '-department')) $('account-' + key + '-department').value = ''; if (key === 'requests') $('account-requests-status').value = 'Pending'; }
         render();
       }
       const trigger = event.target.closest('[data-account-action]');
       if (!trigger) return;
       const action = trigger.dataset.accountAction, id = trigger.dataset.id;
-      if (action === 'revoke-access' || action === 'restore-access') { userDecision(id, action); return; }
       if (!canManage()) { context.notify('Site admin access is required.'); return; }
       if (action === 'add-department') departmentForm();
       else if (action === 'edit-department') { const department = context.departments().find((item) => item.id === id); if (department) departmentForm(department); }
@@ -263,14 +257,14 @@
     }
 
     function assignmentForm(user, grantAdmin) {
-      if (grantAdmin && (!user.isClinician || user.isDepartmentAdmin || user.accessRevoked)) return;
+      if (grantAdmin && (!user.isClinician || user.isDepartmentAdmin)) return;
       const department = departmentFor(user);
       const form = openForm(grantAdmin ? 'Grant department admin role' : 'Change department', '<p><strong>' + esc(user.name) + '</strong><br>' + esc(user.email) + '</p>'
         + '<div class="field"><label for="account-assignment-hospital">Hospital</label><select id="account-assignment-hospital" name="hospitalId" required aria-describedby="account-form-error">' + hospitalOptions(department?.hospitalId) + '</select></div>'
         + '<div class="field"><label for="account-assignment-department">Department</label><select id="account-assignment-department" name="departmentId" required aria-describedby="account-form-error">' + departmentOptions(user.departmentId, department?.hospitalId) + '</select></div>'
-        + '<p class="admin-muted">' + (grantAdmin ? 'Admin access covers leaflets, clinicians and sent history in this department.' : 'All of this person’s roles move to the chosen department. Revoked clinician access stays revoked.')
+        + '<p class="admin-muted">' + (grantAdmin ? 'Admin access covers leaflets, clinicians and sent history in this department.' : 'All of this person’s roles move to the chosen department.')
         + '</p>', grantAdmin ? 'Grant admin role' : 'Save department', (currentForm) => {
-        if (!context.users().includes(user) || (!user.isClinician && !user.isDepartmentAdmin) || (grantAdmin && (!user.isClinician || user.isDepartmentAdmin || user.accessRevoked))) return formError('This person’s access has changed. Close this form and try again.');
+        if (!context.users().includes(user) || (!user.isClinician && !user.isDepartmentAdmin) || (grantAdmin && (!user.isClinician || user.isDepartmentAdmin))) return formError('This person’s access has changed. Close this form and try again.');
         const selected = validDepartment(currentForm.elements.departmentId.value, currentForm.elements.hospitalId.value);
         if (!selected) return formError('Choose an active department in the selected hospital.', currentForm.elements.departmentId);
         const oldScope = scope(user);
@@ -284,11 +278,9 @@
     }
 
     function requestProblem(request) {
-      if (!nhsEmail(request.email)) return 'An NHS email is required for approval.';
       if (request.role !== 'Department admin') return 'Only department admin roles require approval.';
       if (!validDepartment(request.departmentId)) return 'The requested department is unavailable.';
       const existing = context.users().find((user) => emailKey(user.email) === emailKey(request.email));
-      if (existing?.accessRevoked) return 'Clinician access is revoked. The department admin must restore it before an admin role can be granted.';
       if (existing?.isDepartmentAdmin) return 'This email already has a department admin role. Manage the existing assignment.';
       return '';
     }
@@ -300,7 +292,7 @@
       if (problem) { context.notify(problem); return; }
       const location = scope(request);
       openForm(approve ? 'Approve department admin request?' : 'Reject department admin request?', '<p><strong>' + esc(request.name) + '</strong><br>' + esc(request.email) + '</p><p>' + esc(request.role + ' · ' + location.department + ' · ' + location.hospital) + '</p>'
-        + '<p class="admin-muted">' + (approve ? 'Grant department leaflet, clinician and sent history management. NHS clinician access is automatic.' : 'The request will stay in the request history as rejected.') + '</p>', approve ? 'Approve request' : 'Reject request', () => {
+        + '<p class="admin-muted">' + (approve ? 'Grant department leaflet, clinician and sent history management.' : 'The request will stay in the request history as rejected.') + '</p>', approve ? 'Approve request' : 'Reject request', () => {
         if (!context.requests().includes(request) || request.status !== 'Pending') return formError('This request has already changed. Close this form and try again.');
         const error = approve && requestProblem(request);
         if (error) return formError(error);
@@ -312,7 +304,7 @@
             if (context.withScope) user = context.withScope(user);
             context.users().push(user);
           }
-          Object.assign(user, { name: request.name, email: request.email.trim(), departmentId: request.departmentId, isClinician: true, isDepartmentAdmin: true, canDistribute: true, accessRevoked: false });
+          Object.assign(user, { name: request.name, email: request.email.trim(), departmentId: request.departmentId, isClinician: true, isDepartmentAdmin: true, canDistribute: true });
           recordChange(user);
         }
         Object.assign(request, { status: approve ? 'Approved' : 'Rejected', decisionDate: today(), decidedBy: context.administrator });
@@ -323,31 +315,16 @@
 
     function userDecision(id, action) {
       const user = context.users().find((item) => item.id === id);
-      if (!user) return;
-      const accessAction = action === 'revoke-access' || action === 'restore-access';
-      const allowed = () => accessAction ? !canManage() && inScope(user) && user.isClinician : canManage();
-      if (!allowed()) { context.notify('You do not have permission to change this person’s access.'); return; }
+      if (!user || !canManage() || action !== 'revoke-admin' || !user.isDepartmentAdmin) return;
       const location = scope(user);
-      let title, description, label, apply;
-      if (accessAction && user.isClinician) {
-        const revoke = action === 'revoke-access';
-        if (Boolean(user.accessRevoked) === revoke) return;
-        title = revoke ? 'Revoke clinician access?' : 'Restore clinician access?'; label = revoke ? 'Revoke access' : 'Restore access';
-        description = revoke ? 'This clinician will no longer be able to open the clinician portal or send leaflets. Signing in again will not restore access.' : 'This clinician will be able to use the clinician portal and send leaflets again.';
-        if (user.isDepartmentAdmin) description += ' Their department admin role is managed separately by a site admin.';
-        apply = () => { if (Boolean(user.accessRevoked) === revoke) return false; user.accessRevoked = revoke; user.canDistribute = !revoke; };
-      } else if (action === 'revoke-admin' && user.isDepartmentAdmin) {
-        title = 'Revoke department admin role?'; label = 'Revoke admin role';
-        description = 'Department management access will end. Clinician access stays unchanged.';
-        apply = () => { if (!user.isDepartmentAdmin) return false; user.isDepartmentAdmin = false; };
-      } else return;
       const expectedDepartment = user.departmentId;
-      openForm(title, '<p><strong>' + esc(user.name) + '</strong><br>' + esc(user.email) + '</p><p>' + esc(location.department + ' · ' + location.hospital) + '</p><p class="admin-muted">' + description + '</p>', label, () => {
-        if (!context.users().includes(user) || user.departmentId !== expectedDepartment || apply() === false) return formError('This person’s access has changed. Close this form and try again.');
+      openForm('Revoke department admin role?', '<p><strong>' + esc(user.name) + '</strong><br>' + esc(user.email) + '</p><p>' + esc(location.department + ' · ' + location.hospital) + '</p><p class="admin-muted">Department management access will end.</p>', 'Revoke admin role', () => {
+        if (!context.users().includes(user) || user.departmentId !== expectedDepartment || !user.isDepartmentAdmin) return formError('This person’s access has changed. Close this form and try again.');
+        user.isDepartmentAdmin = false;
         recordChange(user);
-        log(accessAction ? 'account' : 'permission', label, user);
-        changed(label + ': ' + user.name + '.');
-      }, action !== 'restore-access', allowed);
+        log('permission', 'Revoke admin role', user);
+        changed('Revoke admin role: ' + user.name + '.');
+      }, true);
     }
 
     return { init, render, renderAccounts, renderDepartments, reset };

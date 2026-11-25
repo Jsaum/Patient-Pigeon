@@ -4,7 +4,7 @@
   try { role = sessionStorage.getItem('patient-pigeon-admin-role'); } catch (_) { /* Return to login. */ }
   if (!['site', 'department'].includes(role)) { window.location.replace('login.html'); return; }
   const isSiteAdmin = role === 'site';
-  const defaultName = isSiteAdmin ? 'John Doe' : 'Jordan Taylor';
+  const defaultName = 'John Doe';
   let administrator = defaultName + (isSiteAdmin ? ' (site admin)' : ' (department admin)');
   const restrictedSections = ['requests', 'department-admins', 'departments'];
   const $ = (id) => document.getElementById(id);
@@ -70,7 +70,7 @@
   function updateIdentity(name = defaultName) {
     administrator = name + (isSiteAdmin ? ' (site admin)' : ' (department admin)');
     $('admin-profile-name').textContent = name;
-    $('admin-profile-email').textContent = isSiteAdmin ? 'john.doe@nhs.scot' : (jordan()?.email || '');
+    $('admin-profile-email').textContent = 'john.doe@nhs.scot';
     $('admin-profile-role').textContent = isSiteAdmin ? 'Site admin' : 'Department admin';
     $('admin-profile-scope').textContent = isSiteAdmin ? 'All hospitals and departments' : jordan().hospital + ' · ' + jordan().department;
   }
@@ -156,7 +156,7 @@
   seed();
   support = window.PatientPigeonAdminSupport({
     $, escape: esc, isSiteAdmin, inScope, notify, dateOffset, defaultName,
-    email: isSiteAdmin ? 'john.doe@nhs.scot' : jordan().email,
+    email: 'john.doe@nhs.scot',
     get administrator() { return administrator; },
     onProfileChange: updateIdentity, render, setSection, resetDemo,
     setView: (view) => leafletUI?.setView(view),

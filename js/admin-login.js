@@ -28,11 +28,10 @@
       event.preventDefault();
       if (!form.reportValidity()) return;
       try {
-        // Role selection only: this prototype does not authenticate credentials.
         sessionStorage.setItem('patient-pigeon-admin-role', form.dataset.adminRole);
         window.location.href = 'home.html';
       } catch (_) {
-        document.getElementById('login-error').textContent = 'Allow browser session storage to enter the admin demo.';
+        document.getElementById('login-error').textContent = 'Allow browser session storage to continue.';
       }
     });
   });

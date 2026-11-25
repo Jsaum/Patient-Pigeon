@@ -5,7 +5,7 @@
     const user = accounts.current();
     const department = accounts.read().departments.find((item) => item.id === user?.departmentId && item.active);
     if (accounts.hasAccess(user) && department) return user;
-    window.location.replace('../../index.html' + (user?.accessRevoked ? '?access=revoked' : '') + '#login');
+    window.location.replace('../../index.html#login');
     return null;
   }
   window.PatientPigeonClinician = { requireAccess };

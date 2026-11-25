@@ -26,7 +26,7 @@ window.PatientPigeonAdminSupport = function (context) {
       const leaflet = context.leaflets().find((item) => item.departmentId === department.id);
       return [
         { actor: 'John Doe (site admin)', action: 'department', detail: 'Updated department details', item: department.name, siteOnly: true },
-        { actor: 'Jordan Taylor', action: 'leaflet', detail: leaflet ? 'Reviewed leaflet details' : 'Checked department leaflets', item: leaflet?.title || department.name }
+        { actor: 'John Doe', action: 'leaflet', detail: leaflet ? 'Reviewed leaflet details' : 'Checked department leaflets', item: leaflet?.title || department.name }
       ].map((event, eventIndex) => ({ ...event, departmentId: department.id, department: department.name, hospital,
         timestamp: new Date(Date.now() - (index * 2 + eventIndex + 1) * 21600000).toISOString(), sample: true }));
     }).sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp));
@@ -148,7 +148,7 @@ window.PatientPigeonAdminSupport = function (context) {
   }
   function compressedSent(records) {
     return '<table class="dashboard-table sent-table"><caption class="admin-sr-only">Filtered distribution history</caption><thead><tr><th scope="col">Leaflet</th><th scope="col">Department</th><th scope="col">Clinician</th><th scope="col">Method</th><th scope="col">Date and time</th></tr></thead><tbody>'
-      + records.map((item) => '<tr><th scope="row">' + esc(item.title) + (item.sample ? '<small>Sample</small>' : '') + '</th><td data-label="Department">' + esc(item.department) + '<small>' + esc(item.hospital) + '</small></td><td data-label="Clinician">' + esc(item.clinician) + '</td><td data-label="Method">' + esc(methods[item.method]) + '</td><td data-label="Date and time">' + esc(timestamp(item.sentAt)) + '</td></tr>').join('') + '</tbody></table>';
+      + records.map((item) => '<tr><th scope="row">' + esc(item.title) + '' + '</th><td data-label="Department">' + esc(item.department) + '<small>' + esc(item.hospital) + '</small></td><td data-label="Clinician">' + esc(item.clinician) + '</td><td data-label="Method">' + esc(methods[item.method]) + '</td><td data-label="Date and time">' + esc(timestamp(item.sentAt)) + '</td></tr>').join('') + '</tbody></table>';
   }
   function sentStatistics(records) {
     const popular = new Map(); records.forEach((item) => popular.set(item.title, (popular.get(item.title) || 0) + 1));

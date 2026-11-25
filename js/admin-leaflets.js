@@ -191,7 +191,6 @@
     function preview(item) {
       const url = assetUrl(item.pdf.url);
       return '<details class="lf-pdf-preview"><summary>PDF preview <span class="admin-muted">' + esc(item.pdf.name) + '</span></summary><div class="lf-preview-body">'
-        + (!item.pdf.local ? '<p class="lf-note">Sample document. Replace it with the official PDF.</p>' : '')
         + (url ? '<iframe class="lf-pdf-frame" data-lf-pdf-url="' + esc(url) + '" title="PDF: ' + esc(item.title) + '"></iframe>' : '<p>PDF unavailable.</p>') + '</div></details>';
     }
     function pdfLinks(item) {
@@ -408,7 +407,7 @@
         archive: ['Archive leaflet?', 'Keep this leaflet in the archive and stop it being sent.', 'Archive leaflet'],
         restore: ['Restore leaflet?', 'Restore as a draft. Review and approval are needed before sending.', 'Restore as draft'],
         outdated: ['Mark leaflet outdated?', 'Stop this leaflet being sent until it has been reviewed again.', 'Mark outdated'],
-        remove: ['Remove leaflet?', 'Remove the leaflet and its files from this demo. Use Archive to keep it for later.', 'Remove leaflet'],
+        remove: ['Remove leaflet?', 'Remove the leaflet and its files. Use Archive to keep it for later.', 'Remove leaflet'],
         'remove-image': ['Remove image?', 'Use the PDF cover instead. The leaflet will need review again.', 'Remove image']
       }[action];
       openStep(copy[0], '<form class="lf-form" data-lf-form><h3>' + esc(item.title) + '</h3><p>' + copy[1] + '</p><p class="admin-error" data-lf-error role="alert"></p><div class="lf-dialog-footer">' + button('Cancel', 'back') + '<button type="submit" class="admin-button' + (['remove', 'remove-image', 'archive'].includes(action) ? ' admin-danger' : '') + '">' + copy[2] + '</button></div></form>', 'confirm');
