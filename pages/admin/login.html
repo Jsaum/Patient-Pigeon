@@ -2,41 +2,40 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Admin login | Patient Pigeon</title>
-  <link rel="stylesheet" href="../../css/style.css">
-  <link rel="stylesheet" href="../../css/admin.css">
-  <link rel="stylesheet" href="../../css/admin-accounts.css">
+  <link rel="stylesheet" href="../../css/style.css?v=20261124-phone">
+  <link rel="stylesheet" href="../../css/admin.css?v=20261124-boxes">
   <script src="../../js/admin-login.js" defer></script>
 </head>
-<body class="bg-glow admin-page admin-access-page page-enter">
+<body class="bg-glow admin-page page-enter">
   <header class="admin-header admin-login-header">
     <a class="admin-back" href="../../index.html#login" aria-label="Back to home" title="Back to home"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
     <a class="admin-logo-link" href="../../index.html"><img class="logo" src="../../assets/PatientPigeonLogo.avif" alt="Patient Pigeon home"></a>
   </header>
-  <main class="admin-access-shell">
-    <div class="admin-access-heading"><h1>Admin login</h1><p>Choose the workspace for your role.</p></div>
-    <div class="admin-access-card">
-      <form class="admin-form" id="admin-login-form" aria-describedby="admin-demo-note">
-        <fieldset class="admin-role-picker">
-          <legend>Admin role</legend>
-          <div class="admin-role-options">
-            <label class="admin-role-option"><input type="radio" name="adminRole" value="department" checked required><span><strong>Department admin</strong><small>Leaflets and sent history for your department.</small></span></label>
-            <label class="admin-role-option"><input type="radio" name="adminRole" value="site" required><span><strong>Site admin</strong><small>Account approvals, departments and site-wide oversight.</small></span></label>
-          </div>
-        </fieldset>
-        <div class="admin-access-form">
-          <h2 id="admin-login-title">Department admin login</h2>
-          <p class="admin-access-scope" id="admin-login-scope">Manage leaflets and sent history for your assigned department.</p>
-          <div class="field"><label for="admin-email">NHS email</label><input type="email" id="admin-email" name="email" value="john.doe@nhs.scot" autocomplete="username" spellcheck="false" autocapitalize="none" required></div>
-          <div class="field"><label for="admin-password">Password</label><input type="password" id="admin-password" name="password" value="password" autocomplete="current-password" required></div>
-          <p id="login-error" class="admin-error" role="alert"></p>
-          <button type="submit" class="submit-btn" id="admin-login-submit">Log in as department admin</button>
-        </div>
-      </form>
+  <main class="admin-shell">
+    <div class="admin-heading"><div><h1>Admin login</h1></div></div>
+    <div class="admin-login-grid">
+      <section class="admin-panel" id="department-login">
+        <h2>Department admin</h2>
+        <form class="admin-form" data-admin-role="department">
+          <div class="field"><label for="department-email">Email</label><input type="email" id="department-email" autocomplete="username"></div>
+          <div class="field"><label for="department-password">Password</label><input type="password" id="department-password" autocomplete="current-password"></div>
+          <button type="submit" class="submit-btn">Log in</button>
+        </form>
+      </section>
+      <section class="admin-panel" id="site-login" hidden>
+        <h2>Site admin</h2>
+        <form class="admin-form" data-admin-role="site">
+          <div class="field"><label for="site-email">Email</label><input type="email" id="site-email" autocomplete="username"></div>
+          <div class="field"><label for="site-password">Password</label><input type="password" id="site-password" autocomplete="current-password"></div>
+          <button type="submit" class="submit-btn">Log in</button>
+        </form>
+      </section>
     </div>
-    <p class="admin-access-note" id="admin-demo-note">Prototype demo. Example details are filled in; no credentials are verified.</p>
-    <noscript><p class="admin-notice">Enable JavaScript to use the admin demo logins.</p></noscript>
+    <div class="admin-switch"><button type="button" id="login-switch">Site admin login</button></div>
+    <p id="login-error" class="admin-error" role="alert"></p>
+    <noscript><p class="admin-notice">Enable JavaScript to sign in.</p></noscript>
   </main>
 </body>
 </html>

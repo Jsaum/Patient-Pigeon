@@ -2,22 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Home</title>
-  <link rel="stylesheet" href="../../css/style.css">
-  <link rel="stylesheet" href="../../css/profile.css">
+  <link rel="stylesheet" href="../../css/style.css?v=20261124-phone">
+  <link rel="stylesheet" href="../../css/profile.css?v=20261124-page-scroll">
 </head>
 <body class="bg-glow">
   <header class="clinician-profile"><button type="button" class="profile-icon-btn" id="profile-open" aria-haspopup="dialog" aria-controls="profile-dialog" aria-label="Profile" title="Profile"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5v-1a5 5 0 0 1 5-5h5a5 5 0 0 1 5 5v1"/></svg></button></header>
-  <dialog class="modal profile-dialog" id="profile-dialog" aria-labelledby="profile-title">
+  <dialog class="modal-scroll-surface" id="profile-dialog" aria-labelledby="profile-title">
+    <div class="modal profile-dialog modal-scroll-panel">
     <button type="button" class="modal-close" id="profile-close" aria-label="Close profile">&times;</button>
     <h2 id="profile-title">Profile and preferences</h2>
     <form id="profile-form">
-      <dl><dt>Name</dt><dd>John Doe</dd><dt>Email</dt><dd>john.doe@nhs.scot</dd></dl>
+      <dl><dt>Name</dt><dd id="profile-name"></dd><dt>Email</dt><dd id="profile-email"></dd><dt>Assigned department</dt><dd id="profile-assignment"></dd></dl>
       <div class="field"><label for="profile-hospital">Preferred hospital</label><select id="profile-hospital" required></select></div>
       <div class="field"><label for="profile-department">Preferred department</label><select id="profile-department" required></select></div>
-      <div class="profile-actions"><button type="submit" class="submit-btn">Save</button><a class="profile-logout" href="../../index.html">Log out</a></div>
+      <div class="profile-actions"><button type="submit" class="submit-btn">Save</button><a class="profile-logout" id="clinician-signout" href="../../index.html">Log out</a></div>
     </form>
+    </div>
   </dialog>
 
   <main class="main stage" id="stage">
@@ -194,10 +196,12 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="../../js/demo-accounts.js?v=20261124-john"></script>
+  <script src="../../js/clinician-access.js?v=20261124-open"></script>
   <script src="../../js/script.js"></script>
   <script src="../../js/demo-deliveries.js"></script>
   <script src="../../js/conditions.js"></script>
-  <script src="../../js/home.js"></script>
-  <script src="../../js/profile.js"></script>
+  <script src="../../js/home.js?v=20261124-page-scroll"></script>
+  <script src="../../js/profile.js?v=20261124-page-scroll"></script>
 </body>
 </html>

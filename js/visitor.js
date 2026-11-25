@@ -124,6 +124,7 @@
     document.getElementById('leafletMeta').textContent = (l.hospital ? l.hospital + ' · ' : '') + l.dept;
     document.getElementById('leafletContent').textContent = (l.text + ' ' + l.body).trim();
     overlay.classList.add('open');
+    overlay.scrollTop = 0;
   }
   function closeLeaflet() { overlay.classList.remove('open'); }
 

@@ -1,4 +1,5 @@
 (function () {
+  if (!window.PatientPigeonClinician.requireAccess()) return;
   var stage = document.getElementById('stage');
   var hospital = document.getElementById('hospital');
   var department = document.getElementById('department');
@@ -70,6 +71,7 @@
 
   function setSendOpen(open) {
     sendOverlay.classList.toggle('open', open);
+    if (open) sendOverlay.scrollTop = 0;
   }
   var sendFinal = document.getElementById('sendFinal');
   var sendError = document.getElementById('sendError');
@@ -157,6 +159,7 @@
   // ----- Confirmation view (after SMS / email) -----
   var confirmView = document.getElementById('confirmView');
   function recordDelivery(method) {
+    if (!window.PatientPigeonClinician.requireAccess()) return;
     if (!window.PatientPigeonDeliveries) return;
     var titles = Array.prototype.map.call(document.querySelectorAll('.card.added .card-title'), function (title) { return title.textContent; });
     var hospitalName = hospital.value.replace(/ \((Aberdeen|Inverness|Dundee)\)$/, '');
@@ -193,6 +196,7 @@
 
   // Always clickable; SMS / Email need their text field filled in first
   sendFinal.addEventListener('click', function () {
+    if (!window.PatientPigeonClinician.requireAccess()) return;
     clearErrors();
     var method = selectedMethod();
     if (!method) {
@@ -212,7 +216,7 @@
   });
 
   document.getElementById('clearAll').addEventListener('click', clearBasket);
-  sendBtn.addEventListener('click', function () { showForm(); setSendOpen(true); });
+  sendBtn.addEventListener('click', function () { if (window.PatientPigeonClinician.requireAccess()) { showForm(); setSendOpen(true); } });
   sendClose.addEventListener('click', function () { setSendOpen(false); });
   sendOverlay.addEventListener('mousedown', function (e) {
     if (e.target === sendOverlay) setSendOpen(false);
@@ -275,6 +279,7 @@
     document.getElementById('readContent').textContent = c.text;
     document.getElementById('readSize').textContent = c.size || '';
     readOverlay.classList.add('open');
+    readOverlay.scrollTop = 0;
   }
   function closeLeaflet() { readOverlay.classList.remove('open'); }
   document.getElementById('readClose').addEventListener('click', closeLeaflet);

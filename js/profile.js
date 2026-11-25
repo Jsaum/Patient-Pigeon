@@ -1,11 +1,13 @@
 (function () {
   'use strict';
+  const user = window.PatientPigeonClinician.requireAccess();
+  if (!user) return;
   const $ = (id) => document.getElementById(id);
-  const key = 'patient-pigeon-clinician-preferences';
+  const key = 'patient-pigeon-clinician-preferences:' + user.email;
   const dialog = $('profile-dialog');
   const choices = (id) => Array.from($(id).closest('.combo').querySelectorAll('[role="option"]')).map((option) => option.textContent);
   const hospitals = choices('hospital'), departments = choices('department');
-  const defaults = () => ({ hospital: hospitals[0], department: departments[0], method: 'qr' });
+  const defaults = () => ({ hospital: $('hospital').value, department: $('department').value, method: 'qr' });
   let current = defaults();
   try {
     const stored = JSON.parse(sessionStorage.getItem(key));
@@ -25,7 +27,7 @@
   function fill() {
     $('profile-hospital').value = current.hospital; $('profile-department').value = current.department;
   }
-  $('profile-open').addEventListener('click', () => { fill(); dialog.showModal(); $('profile-hospital').focus(); });
+  $('profile-open').addEventListener('click', () => { fill(); dialog.showModal(); dialog.scrollTop = 0; $('profile-hospital').focus(); });
   $('profile-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => $('profile-open').focus());
   $('profile-form').addEventListener('submit', (event) => {
